@@ -328,29 +328,26 @@ def prune_end_image(workflow: dict[str, Any]) -> dict[str, Any]:
     return pruned
 
 
-def build_recompose_prompt(instruction: str, illustration_style: str = "") -> str:
+def build_recompose_prompt(instruction: str) -> str:
     """構図・カメラを変えた1枚を作るための、画像編集プロンプトを組み立てる。
 
-    直前のカットの最終フレーム（または元の静止画）を1枚だけ渡し、「同じ人物・同じ服装・
-    同じ場所のまま、見え方だけを変える」ことを明示する。ここを曖昧にすると別人や別の
-    場所になり、カットを分けた意味が無くなる。
+    直前のカットの最終フレーム（または元の静止画）を1枚だけ渡し、「image 1 の編集」だと
+    言い切って、カメラ以外はすべて image 1 のまま保たせる（architecture.md §10.4）。
+    ここを曖昧にすると別人や別の場所になり、カットを分けた意味が無くなる。
+
+    画風は保つものとしても名指ししない。描線や「写真は写真のまま」を書くと、モデルは
+    それを描くべきものと受け取り、絵全体が描き直される。作品全体の画風も足さない。
+    利用者の指示は派生と同じく日本語のまま入れる。
     """
-    lines = [
-        "Image 1 is the current frame of this scene.",
-        "Re-frame the same moment as a new camera setup.",
-    ]
+    lines = ["Edit image 1.", "Show the same moment from a new camera setup."]
     if instruction.strip():
-        lines.append(f"New framing: {instruction.strip()}.")
+        text = instruction.strip()
+        lines.append(text if text[-1] in "。.!?！？" else f"{text}.")
+    lines.append("Change only the camera: framing, shot size, camera angle and viewpoint.")
     lines.append(
-        "Keep the same characters, faces, hairstyles, hair colors, eye colors, outfits and "
-        "the same location, time of day and lighting. Change only the camera: framing, shot "
-        "size, camera angle and viewpoint. Do not add or remove characters, and do not change "
-        "anyone's identity or clothing."
+        "Everything else stays exactly as in image 1: the characters, their faces, "
+        "hairstyles, hair colors, eye colors and outfits, the location, the time of day "
+        "and the lighting."
     )
-    lines.append(
-        "Render it in the same visual style as the reference image "
-        "(photographic stays photographic, illustrated stays illustrated)."
-    )
-    if illustration_style.strip():
-        lines.append(f"作品全体の画風: {illustration_style.strip()}")
+    lines.append("Do not add or remove anyone, and do not duplicate anyone.")
     return " ".join(lines)

@@ -4540,7 +4540,6 @@ async def compose_shot_frame(
             detail="もとにする画像がありません。先に静止画を合成するか、前のカットを生成してください",
         )
 
-    still_image = StillImageRepository(database).get(shot.still_image_id)
     base_url = _resolve_base_url(request.base_url)
     seed = request.seed if request.seed is not None else randbelow(9_007_199_254_740_967)
     payload = {
@@ -4557,9 +4556,7 @@ async def compose_shot_frame(
             comfy_name = await _upload_local_image(
                 client, base_image, f"{shot_id}-frame-base", uploaded
             )
-            prompt = build_recompose_prompt(
-                instruction, _project_illustration_style(still_image.project_id)
-            )
+            prompt = build_recompose_prompt(instruction)
             workflow = build_composition_workflow(
                 load_workflow(COMPOSITION_WORKFLOW_PATH),
                 references=[
