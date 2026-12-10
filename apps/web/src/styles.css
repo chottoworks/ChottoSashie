@@ -727,5 +727,10 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 .vs-missing-shots { margin: var(--space-6) 0; padding-left: var(--space-20); }
 
 /* カットの「このカットだけ作り方を変える」（普段は畳んでおく小さな口） */
-.vs-shot-engine { margin-top: var(--space-12); font-size: var(--font-size-sm); }
-.vs-shot-engine .vs-select { max-width: 280px; margin-top: var(--space-6); }
+.vs-shot-engine .vs-select { max-width: 280px; }
+/* たまにしか使わない指定を開く小さなボタン。普段の欄より目立たせない。 */
+.vs-extras { display: flex; flex-wrap: wrap; gap: var(--space-6); margin: var(--space-4) 0 var(--space-12); }
+.vs-extra-toggle { padding: 3px 10px; border: 1px dashed var(--color-border-strong); border-radius: var(--radius-pill); background: transparent; color: var(--color-muted-soft); font-size: var(--font-size-xs); cursor: pointer; }
+.vs-extra-toggle:hover { border-color: var(--color-border-hover); color: var(--color-ink-soft); }
+.vs-extra-toggle[aria-expanded="true"] { border-style: solid; background: var(--color-surface-soft); color: var(--color-ink-soft); }
+.vs-extra-panel { border-left: 2px solid var(--color-border-soft); padding-left: var(--space-12); margin-bottom: var(--space-12); }

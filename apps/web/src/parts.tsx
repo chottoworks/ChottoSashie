@@ -75,3 +75,31 @@ export function SubStep({
     </details>
   );
 }
+
+/** たまにしか使わない指定を開く小さなボタン1つ分。 */
+export type ExtraToggle = { key: string; label: string; open: boolean; onToggle: () => void };
+
+/**
+ * たまにしか使わない指定を開く小さなボタンの列。
+ *
+ * 普段の流れで使わない欄を常に並べると、使う欄が埋もれる。押したときだけ開き、
+ * 使っている指定は呼び出し側で開いたままにする（効いている指定を隠さない）。
+ */
+export function ExtraToggles({ items }: { items: ExtraToggle[] }) {
+  if (items.length === 0) return null;
+  return (
+    <div className="vs-extras">
+      {items.map((item) => (
+        <button
+          key={item.key}
+          type="button"
+          className="vs-extra-toggle"
+          aria-expanded={item.open}
+          onClick={item.onToggle}
+        >
+          {item.open ? "－" : "＋"} {item.label}
+        </button>
+      ))}
+    </div>
+  );
+}

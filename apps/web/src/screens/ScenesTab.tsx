@@ -6,7 +6,7 @@ import { useMissingModelNote } from "../preferences";
 import { useDeletion } from "../useDeletion";
 import { FoldFilter, FoldRow, FoldToolbar, useFoldList } from "../fold";
 import { useJobRunner, useProgressByItem, useResumeJob } from "../jobs";
-import { Progress, StatusPill } from "../parts";
+import { ExtraToggles, Progress, StatusPill } from "../parts";
 import { ScenePerson, ShotCard } from "./ShotCard";
 import { characterNames } from "./StillImagesTab";
 
@@ -214,48 +214,62 @@ function SceneTransitionField({
         setError(e instanceof Error ? e.message : String(e));
       }
     })();
+  // シーンごとに切り替えを変えることはまれなので、作品の設定に従っている間は小さなボタンだけ出す。
+  // 並びの先頭のシーンには前のシーンが無いので、何も出さない。
+  const [open, setOpen] = useState(false);
+  if (isFirstScene) return null;
+  if (stillImage.scene_transition === "project" && !open) {
+    return (
+      <div className="vs-mt-12">
+        <ExtraToggles
+          items={[
+            {
+              key: "transition",
+              label: `前のシーンからの切り替えを変える（今: ${describeTransition(project.scene_transition, project.scene_transition_seconds)}）`,
+              open: false,
+              onToggle: () => setOpen(true),
+            },
+          ]}
+        />
+      </div>
+    );
+  }
   return (
     <div className="vs-field" style={{ marginTop: 16, maxWidth: 420 }}>
       <label>前のシーンからの切り替え（書き出し）</label>
-      {isFirstScene ? (
-        <div className="vs-muted">並びの先頭のシーンなので、前のシーンとの切り替えはありません。</div>
-      ) : (
-        <>
-          <select
-            className="vs-select"
-            value={stillImage.scene_transition}
-            onChange={(e) => save({ scene_transition: e.target.value as api.SceneTransitionChoice })}
-          >
-            <option value="project">
-              作品の設定に従う（{describeTransition(project.scene_transition, project.scene_transition_seconds)}）
-            </option>
-            {(Object.keys(SCENE_TRANSITION_LABELS) as api.SceneTransition[]).map((kind) => (
-              <option key={kind} value={kind}>{SCENE_TRANSITION_LABELS[kind]}</option>
-            ))}
-          </select>
-          {stillImage.scene_transition === "fade" && (
-            <div className="vs-row" style={{ gap: 8, marginTop: 6, alignItems: "center" }}>
-              <TransitionSecondsInput
-                value={stillImage.scene_transition_seconds ?? project.scene_transition_seconds}
-                onCommit={(seconds) => save({ scene_transition_seconds: seconds })}
-              />
-              <span className="vs-muted">秒</span>
-              {stillImage.scene_transition_seconds !== null && (
-                <button
-                  className="vs-btn ghost"
-                  onClick={() => save({ scene_transition_seconds: null })}
-                >
-                  作品の長さ（{project.scene_transition_seconds}秒）に戻す
-                </button>
-              )}
-            </div>
+      <select
+        className="vs-select"
+        value={stillImage.scene_transition}
+        onChange={(e) => save({ scene_transition: e.target.value as api.SceneTransitionChoice })}
+      >
+        <option value="project">
+          作品の設定に従う（{describeTransition(project.scene_transition, project.scene_transition_seconds)}）
+        </option>
+        {(Object.keys(SCENE_TRANSITION_LABELS) as api.SceneTransition[]).map((kind) => (
+          <option key={kind} value={kind}>{SCENE_TRANSITION_LABELS[kind]}</option>
+        ))}
+      </select>
+      {stillImage.scene_transition === "fade" && (
+        <div className="vs-row" style={{ gap: 8, marginTop: 6, alignItems: "center" }}>
+          <TransitionSecondsInput
+            value={stillImage.scene_transition_seconds ?? project.scene_transition_seconds}
+            onCommit={(seconds) => save({ scene_transition_seconds: seconds })}
+          />
+          <span className="vs-muted">秒</span>
+          {stillImage.scene_transition_seconds !== null && (
+            <button
+              className="vs-btn ghost"
+              onClick={() => save({ scene_transition_seconds: null })}
+            >
+              作品の長さ（{project.scene_transition_seconds}秒）に戻す
+            </button>
           )}
-          <div className="vs-muted">
-            1本の動画に書き出すとき、前のシーンからこのシーンへ移るところにかけます。
-            作品全体の設定は「書き出し」の画面で変えられます。
-          </div>
-        </>
+        </div>
       )}
+      <div className="vs-muted">
+        1本の動画に書き出すとき、前のシーンからこのシーンへ移るところにかけます。
+        作品全体の設定は「書き出し」の画面で変えられます。
+      </div>
     </div>
   );
 }
