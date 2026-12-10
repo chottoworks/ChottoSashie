@@ -169,7 +169,7 @@ export function HardwarePanel({
         </>
       )}
 
-      <div className="vs-row" style={{ marginTop: 12 }}>
+      <div className="vs-row vs-mt-12">
         <button className="vs-btn" disabled={busy || !hasSettings || report?.applied} onClick={apply}>
           {report?.applied ? "適用済み" : "おすすめ設定を使う"}
         </button>
@@ -178,7 +178,7 @@ export function HardwarePanel({
         </button>
       </div>
       {hasSettings && (
-        <p className="vs-muted" style={{ marginBottom: 0 }}>
+        <p className="vs-muted vs-mb-0">
           適用すると、各画面の初期表示がこの値になります。あとから画面ごとに選び直せて、
           選び直した値がそのまま次回の既定になります。おすすめ以外を選ぶと、モデルの追加取得が
           必要になる場合があります。

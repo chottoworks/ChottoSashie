@@ -196,7 +196,7 @@ export function LocationSettings({
               <div key={reason} className="vs-muted">{reason}</div>
             ))}
 
-          <div className="vs-row" style={{ marginTop: 10 }}>
+          <div className="vs-row vs-mt-10">
             <button
               className="vs-btn"
               disabled={busy || !mode}
@@ -214,7 +214,7 @@ export function LocationSettings({
       )}
 
       {showShared && (
-      <div className="vs-field vs-list-item" style={{ marginTop: 14 }}>
+      <div className="vs-field vs-list-item vs-mt-14">
         <label>ComfyUIとモデルの置き場所</label>
         <div className="vs-detail-path" title={locations.shared_dir}>{locations.shared_dir}</div>
         {!compact && (
@@ -244,7 +244,7 @@ export function LocationSettings({
             中身は移しません。新しい場所にComfyUIとモデルがすでにあればそれを使い、
             無ければ「ComfyUI環境を用意」から取得し直すことになります（数十GB）。
           </div>
-          <div className="vs-row" style={{ marginTop: 10 }}>
+          <div className="vs-row vs-mt-10">
             <button
               className="vs-btn"
               disabled={busy}
@@ -260,7 +260,7 @@ export function LocationSettings({
       )}
 
       {showData && !compact && locations.config_path && (
-        <p className="vs-muted" style={{ marginTop: 10 }}>
+        <p className="vs-muted vs-mt-10">
           この設定はインストール先の {locations.config_path} に保存します。
         </p>
       )}

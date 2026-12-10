@@ -736,7 +736,7 @@ function SetupPanel({
           {isManaged && (
             <details className="vs-collapse" open={reuseExisting}>
               <summary>詳細設定（上級者向け）</summary>
-              <div className="vs-field" style={{ marginTop: 10 }}>
+              <div className="vs-field vs-mt-10">
                 <label>起動ポート</label>
                 <input
                   className="vs-input"
@@ -1214,7 +1214,7 @@ function SetupPanel({
                                           {comfyui?.installed_version
                                             && `（いま ${comfyui.installed_version} ／ 必要 ${comfyui.target_version}）`}
                                         </div>
-                                        <div className="vs-row" style={{ marginTop: 8 }}>
+                                        <div className="vs-row vs-mt-8">
                                           <button className="vs-btn" disabled={provision.running} onClick={startProvision}>
                                             {provision.running
                                               ? "準備中..."
@@ -1264,7 +1264,7 @@ function SetupPanel({
                                     {tool.hint && <div className="vs-muted">{tool.hint}</div>}
                                     {tool.can_install && (
                                       <>
-                                        <div className="vs-row" style={{ marginTop: 8 }}>
+                                        <div className="vs-row vs-mt-8">
                                           <button
                                             className="vs-btn"
                                             disabled={tooling.running}
@@ -1278,7 +1278,7 @@ function SetupPanel({
                                         </div>
                                         {/* 外部の配布物を入れるので、何をどこから取るのかを押す前に出す。 */}
                                         {tool.source && (
-                                          <div className="vs-muted" style={{ marginTop: 4 }}>
+                                          <div className="vs-muted vs-mt-4">
                                             取得元: {tool.source}
                                             {tool.license && `（${tool.license}）`}
                                           </div>
@@ -1292,7 +1292,7 @@ function SetupPanel({
                                           />
                                         )}
                                         {toolError?.id === tool.id && (
-                                          <div className="vs-error" style={{ marginTop: 8 }}>
+                                          <div className="vs-error vs-mt-8">
                                             {toolError.message}
                                           </div>
                                         )}
@@ -1327,7 +1327,7 @@ function SetupPanel({
                     {/* 自動では気づけない変化（手でモデルを置いた、ComfyUIを起動し直した、など）の
                         あとに使う。一度確かめたあとだけ出す。 */}
                     {(requirements || checkError) && (
-                      <div className="vs-row" style={{ marginTop: 10 }}>
+                      <div className="vs-row vs-mt-10">
                         <button
                           className="vs-btn ghost"
                           disabled={checking}
@@ -1437,7 +1437,7 @@ function SetupPanel({
                                           {comfyui?.installed_version
                                             && `（いま ${comfyui.installed_version} ／ 必要 ${comfyui.target_version}）`}
                                         </div>
-                                        <div className="vs-row" style={{ marginTop: 8 }}>
+                                        <div className="vs-row vs-mt-8">
                                           <button className="vs-btn" disabled={provision.running} onClick={startProvision}>
                                             {provision.running
                                               ? "準備中..."
@@ -1487,7 +1487,7 @@ function SetupPanel({
                                     {tool.hint && <div className="vs-muted">{tool.hint}</div>}
                                     {tool.can_install && (
                                       <>
-                                        <div className="vs-row" style={{ marginTop: 8 }}>
+                                        <div className="vs-row vs-mt-8">
                                           <button
                                             className="vs-btn"
                                             disabled={tooling.running}
@@ -1501,7 +1501,7 @@ function SetupPanel({
                                         </div>
                                         {/* 外部の配布物を入れるので、何をどこから取るのかを押す前に出す。 */}
                                         {tool.source && (
-                                          <div className="vs-muted" style={{ marginTop: 4 }}>
+                                          <div className="vs-muted vs-mt-4">
                                             取得元: {tool.source}
                                             {tool.license && `（${tool.license}）`}
                                           </div>
@@ -1515,7 +1515,7 @@ function SetupPanel({
                                           />
                                         )}
                                         {toolError?.id === tool.id && (
-                                          <div className="vs-error" style={{ marginTop: 8 }}>
+                                          <div className="vs-error vs-mt-8">
                                             {toolError.message}
                                           </div>
                                         )}
@@ -1550,7 +1550,7 @@ function SetupPanel({
                     {/* 自動では気づけない変化（手でモデルを置いた、ComfyUIを起動し直した、など）の
                         あとに使う。一度確かめたあとだけ出す。 */}
                     {(requirements || checkError) && (
-                      <div className="vs-row" style={{ marginTop: 10 }}>
+                      <div className="vs-row vs-mt-10">
                         <button
                           className="vs-btn ghost"
                           disabled={checking}
@@ -1595,7 +1595,7 @@ function SetupPanel({
               {requirementsReady ? "✓" : "—"} 「ノードとモデルの確認」で必要なものが揃っている
             </li>
           </ul>
-          <div className="vs-row" style={{ marginTop: 12 }}>
+          <div className="vs-row vs-mt-12">
             <button
               className="vs-btn"
               disabled={!canComplete}
@@ -1608,7 +1608,7 @@ function SetupPanel({
             </button>
           </div>
           {!canComplete && (
-            <p className="vs-muted" style={{ marginTop: 8 }}>
+            <p className="vs-muted vs-mt-8">
               必要環境が揃うまで完了できません（上のチェックが両方✓になると押せます）。
             </p>
           )}
@@ -1796,10 +1796,9 @@ function AssetsTab({
                 // 画像は長期キャッシュで配られるので、作り直したら別のURLにする
                 // （idだけのURLでは、最初に作った1枚が出続ける）。
                 <img
-                  className="vs-thumb vs-zoomable"
+                  className="vs-thumb vs-zoomable vs-mt-8"
                   src={api.assetImageSrc(kind, asset)}
                   alt={asset.name}
-                  style={{ marginTop: 8 }}
                   onClick={() => openAssetGallery(asset.id)}
                 />
               ) : (
@@ -1807,7 +1806,7 @@ function AssetsTab({
                   <span className="vs-muted">画像なし</span>
                 </div>
               )}
-              <div className="vs-field" style={{ marginTop: 10 }}>
+              <div className="vs-field vs-mt-10">
                 <div className="vs-field-head">
                   <label htmlFor={`asset-prompt-${asset.id}`}>生成プロンプト</label>
                   <button
@@ -2267,7 +2266,7 @@ function PortraitPicker({
             ))}
           </div>
         )}
-        <label className="vs-btn ghost" style={{ marginTop: 10 }}>
+        <label className="vs-btn ghost vs-mt-10">
           手持ちの写真を使う
           <input
             type="file"
@@ -2399,7 +2398,7 @@ function CharactersTab({ projectId, propsRevision }: { projectId: string; propsR
               {Boolean(openCharacter.figure_count) && (
                 <PortraitPicker character={openCharacter} onChanged={reload} />
               )}
-              <div className="vs-row" style={{ marginTop: 14 }}>
+              <div className="vs-row vs-mt-14">
                 <button
                   className="vs-btn danger"
                   onClick={() => void deletion.ask(async () => {
@@ -2435,7 +2434,7 @@ function CharactersTab({ projectId, propsRevision }: { projectId: string; propsR
       {error && <div className="vs-error">{error}</div>}
       <div className="vs-card">
         <h2>登場人物を追加</h2>
-        <div className="vs-row" style={{ marginBottom: 12 }}>
+        <div className="vs-row vs-mb-12">
           <input className="vs-input" style={{ maxWidth: 240 }} placeholder="名前" value={name} onChange={(e) => setName(e.target.value)} />
           <button
             className="vs-btn"
@@ -3042,7 +3041,7 @@ function CompositionPicker({
                 className="vs-pill"
                 style={{
                   cursor: !picked && full ? "not-allowed" : "pointer",
-                  borderColor: picked ? "#2e3934" : undefined,
+                  borderColor: picked ? "var(--color-primary)" : undefined,
                   opacity: !picked && full ? 0.5 : undefined,
                 }}
                 title={!picked && full ? `人物は${maxCharacters}人までです` : undefined}
@@ -3421,13 +3420,13 @@ function StillImageCard({
           )}
           {/* 挿絵として使うならこの1枚が完成品。アプリの外へ取り出せるようにする。 */}
           {stillImage.has_image && (
-            <div className="vs-row" style={{ marginTop: 8 }}>
+            <div className="vs-row vs-mt-8">
               <button className="vs-btn ghost" disabled={saving} onClick={saveImage}>
                 {saving ? "保存しています..." : "名前を付けて保存"}
               </button>
             </div>
           )}
-          {saved && <p className="vs-ok" style={{ marginTop: 8 }}>「{saved}」を保存しました。</p>}
+          {saved && <p className="vs-ok vs-mt-8">「{saved}」を保存しました。</p>}
           {stillImage.has_image && (
             <UsedPrompt
               summary="合成に使ったプロンプト"
@@ -4546,7 +4545,7 @@ function ShotCard({
   const videoUrl = api.shotVideoSrc(shot);
 
   return (
-    <div className="vs-list-item" style={{ marginTop: 10 }}>
+    <div className="vs-list-item vs-mt-10">
       <div className="vs-row" style={{ justifyContent: "space-between" }}>
         <strong>カット #{shot.ordinal}</strong>
         <div className="vs-row">
@@ -4942,7 +4941,7 @@ function ShotCard({
                     })()}
                   />
                   {audio && (
-                    <div style={{ marginTop: 4 }}>
+                    <div className="vs-mt-4">
                       <SpeechLinesEditor
                         lines={beat.speech_lines}
                         people={people}
@@ -5053,8 +5052,7 @@ function ShotCard({
         {/* 作る・作り直すは設定の一番下に置く。指示を確かめてから押す流れにするため
             （出来上がったカットでは畳まれているので、開かないと押せない）。 */}
         <button
-          className="vs-btn"
-          style={{ marginTop: 8 }}
+          className="vs-btn vs-mt-8"
           disabled={busy || !shot.can_generate_video || !!endFrameBlockedReason}
           onClick={() =>
             void runner.run(
@@ -5129,7 +5127,7 @@ function ShotPromptPanel({
           ここに書いた文がそのまま使われます。上の指示から作り直したいときは、書き直しをやめてください。
         </div>
         {prompt.segments.map((segment, index) => (
-          <div key={segment.label} style={{ marginTop: 8 }}>
+          <div key={segment.label} className="vs-mt-8">
             {multiple && (
               <div className="vs-muted">
                 {segment.label}（{formatSeconds(segment.seconds)}）
@@ -5146,7 +5144,7 @@ function ShotPromptPanel({
             />
           </div>
         ))}
-        <div className="vs-row" style={{ marginTop: 8 }}>
+        <div className="vs-row vs-mt-8">
           <button className="vs-btn ghost" disabled={busy} onClick={() => onSetEditMode(false)}>
             書き直しをやめる（指示から作った文に戻す）
           </button>
@@ -5165,7 +5163,7 @@ function ShotPromptPanel({
             : "動画を生成すると、この文が使われます。"}
         </div>
         {prompt.segments.map((segment) => (
-          <div key={segment.label} style={{ marginTop: 8 }}>
+          <div key={segment.label} className="vs-mt-8">
             {multiple && (
               <div className="vs-muted">
                 {segment.label}（{formatSeconds(segment.seconds)}）
@@ -5174,7 +5172,7 @@ function ShotPromptPanel({
             <pre className="vs-prompt-preview">{segment.prompt}</pre>
           </div>
         ))}
-        <div className="vs-row" style={{ marginTop: 8 }}>
+        <div className="vs-row vs-mt-8">
           <button className="vs-btn ghost" disabled={busy} onClick={onPrepare}>
             指示から作り直す
           </button>
@@ -5194,7 +5192,7 @@ function ShotPromptPanel({
           ? "指示を変えたので、この文は作り直します。動画を生成すれば自動で作り直しますが、先に作って中身を確かめることもできます。"
           : "動画を生成すると、上の指示から文を作って使います。先に作って、中身を確かめておくこともできます。"}
       </div>
-      <div className="vs-row" style={{ marginTop: 8 }}>
+      <div className="vs-row vs-mt-8">
         <button className="vs-btn ghost" disabled={busy} onClick={onPrepare}>
           生成に使う文を作る
         </button>
@@ -5290,7 +5288,7 @@ function SceneCutsCard({
         </div>
       )}
 
-      <div className="vs-field" style={{ marginTop: 12 }}>
+      <div className="vs-field vs-mt-12">
         <label>動画の作り方</label>
         <select
           className="vs-select"
@@ -5705,12 +5703,11 @@ function ExportTab({
           <div className="vs-note warn">
             <strong>1本につなぐには準備が要ります</strong>
             <div>{status.hint}</div>
-            <div className="vs-muted" style={{ marginTop: 4 }}>
+            <div className="vs-muted vs-mt-4">
               つながなくても、カット1本ずつなら「シーン・カット」の画面から保存できます。
             </div>
             <button
-              className="vs-btn ghost"
-              style={{ marginTop: 8 }}
+              className="vs-btn ghost vs-mt-8"
               onClick={() => void reloadStatus()}
             >
               もう一度確認する
@@ -5760,7 +5757,7 @@ function ExportTab({
             シーンごとに変えたいときは、「シーン・カット」の画面でそのシーンを開いて選べます。
           </div>
         </div>
-        <div className="vs-field" style={{ marginTop: 12 }}>
+        <div className="vs-field vs-mt-12">
           <label>暗転の長さ（秒）</label>
           <TransitionSecondsInput
             value={project.scene_transition_seconds}
@@ -5779,7 +5776,7 @@ function ExportTab({
           />{" "}
           動画の始まりと終わりも暗転にする
         </label>
-        <div className="vs-row" style={{ marginTop: 12 }}>
+        <div className="vs-row vs-mt-12">
           <button
             className="vs-btn"
             disabled={busy || !status?.ffmpeg_available}
@@ -5809,21 +5806,21 @@ function ExportTab({
           )}
         </div>
         {exported?.exists && !result && (
-          <div className="vs-muted" style={{ marginTop: 8 }}>
+          <div className="vs-muted vs-mt-8">
             書き出した動画があります（{formatBytes(exported.size_bytes)}）。
             カットを作り直したときや、シーンの切り替えを変えたときは、書き出し直してください。
           </div>
         )}
         {/* 音が入るのは全カットが音声付き（MiniMax H3）のときだけ。 */}
         {result && (
-          <div className="vs-muted" style={{ marginTop: 8 }}>
+          <div className="vs-muted vs-mt-8">
             {result.shot_count}カットを{result.fps} fps・
             {result.audio_included
               ? "音声付きで書き出しました。"
               : "音声なしで書き出しました（音を入れるには全カットをMiniMax H3で作ります）。"}
           </div>
         )}
-        {saved && <p className="vs-ok" style={{ marginTop: 8 }}>「{saved}」を保存しました。</p>}
+        {saved && <p className="vs-ok vs-mt-8">「{saved}」を保存しました。</p>}
       </div>
 
     </div>
@@ -6109,11 +6106,11 @@ export function App() {
             <p className="vs-tagline">物語の挿絵と、その先の数秒を。ぜんぶ、このPCの中だけで。</p>
           </div>
         </div>
-        <p className="vs-muted" style={{ marginBottom: 18 }}>
+        <p className="vs-muted vs-mb-18">
           上から順に進めれば準備が整います。
         </p>
         {environmentGap && (
-          <div className="vs-note warn" style={{ marginBottom: 14 }}>
+          <div className="vs-note warn vs-mb-14">
             <strong>この端末での準備が残っています</strong>
             <div>{environmentGap}</div>
           </div>

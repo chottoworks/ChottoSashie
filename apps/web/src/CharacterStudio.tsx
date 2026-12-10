@@ -898,8 +898,7 @@ export function CharacterStudio({
             <div className="vs-note">
               基準画像に選ばなかった候補が{unusedCandidates}枚あります。
               <button
-                className="vs-btn ghost"
-                style={{ marginLeft: 8 }}
+                className="vs-btn ghost vs-ml-8"
                 disabled={busy !== null}
                 onClick={() => setUnusedDeletion(true)}
               >
