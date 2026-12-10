@@ -1,0 +1,220 @@
+import { useCallback, useEffect, useState } from "react";
+import * as api from "../api";
+import type { Project } from "../api";
+import { SectionHead } from "../SectionHead";
+import { formatBytes, safeFileName } from "../format";
+import { SCENE_TRANSITION_LABELS, TransitionSecondsInput } from "./ScenesTab";
+
+export function ExportTab({
+  project,
+  onProjectChanged,
+}: {
+  project: Project;
+  onProjectChanged: (updated: Project) => void;
+}) {
+  const projectId = project.id;
+  const projectName = project.name;
+  const [status, setStatus] = useState<api.ExportStatus | null>(null);
+  const [result, setResult] = useState<{ shot_count: number; audio_included: boolean; fps: number } | null>(null);
+  const [busy, setBusy] = useState(false);
+  // 保存は中身を受け取ってから行うので、その間を出す。
+  const [saving, setSaving] = useState(false);
+  // 保存し終えたことは画面で伝える。黙って終わると、保存できたのか分からない。
+  const [saved, setSaved] = useState<string | null>(null);
+  // 書き出し済みの動画。作り直すまで残るので、開き直しても取り出せる。
+  const [exported, setExported] = useState<api.ProjectExportStatus | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  // 既定はカット動画のfpsに合わせる（null）。前回の値は覚えない——覚えると、作り方の
+  // 違う作品へ前の作品の値が持ち越され、コマの間引き・水増しが起きる（H3で作ったカットを、
+  // 別の作品で選んだ16fpsのまま書き出すなど）。
+  const [fps, setFps] = useState<number | null>(null);
+  const cutFps = exported?.cut_fps ?? [];
+
+  const reloadStatus = useCallback(async () => {
+    try {
+      setStatus(await api.getExportStatus());
+      setExported(await api.getProjectExport(projectId));
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    }
+  }, [projectId]);
+
+  useEffect(() => {
+    void reloadStatus();
+  }, [reloadStatus]);
+
+  /** シーンの切り替えの設定を作品に保存する。書き出しのたびに、保存した設定で暗転をかける。 */
+  const saveTransition = (input: Parameters<typeof api.updateProject>[1]) =>
+    void (async () => {
+      setError(null);
+      try {
+        onProjectChanged(await api.updateProject(projectId, input));
+      } catch (e) {
+        setError(e instanceof Error ? e.message : String(e));
+      }
+    })();
+
+  /** 書き出した動画を保存する。名前は後から見て分かる形にし、保存先は選べるようにする。 */
+  const saveExported = () =>
+    void (async () => {
+      setSaving(true);
+      setError(null);
+      setSaved(null);
+      const name = safeFileName([projectName, "全カット"], "mp4");
+      try {
+        const outcome = await api.saveFile(
+          api.exportDownloadUrl(projectId),
+          name,
+          api.exportSaveAsPath(projectId),
+        );
+        if (outcome === "saved") setSaved(name);
+      } catch (e) {
+        setError(e instanceof Error ? e.message : String(e));
+      } finally {
+        setSaving(false);
+      }
+    })();
+
+  return (
+    <div>
+      {error && <div className="vs-error">{error}</div>}
+      <div className="vs-card">
+        <SectionHead title="1本の動画に書き出し" />
+        <p className="vs-muted">全カットを物語順につなぎ、1本のmp4として書き出します。</p>
+        {/* 作り方を混ぜると大きさが違う（Wan 2.2 は1280x720、MiniMax H3 は1344x768）。
+            絵を切り落とさず、余白で揃えることを先に伝える。 */}
+        <p className="vs-muted">
+          大きさの違うカットが混ざるとき（Wan 2.2 と MiniMax H3 を混ぜたときなど）は、
+          いちばん大きいカットに合わせて拡大し、縦横比の違う分は上下か左右に黒い帯を付けます。絵は切れません。
+        </p>
+        {status?.ffmpeg_available && <div className="vs-ok">書き出せます</div>}
+        {/* 押せないままにせず、どこへ行けば揃うかを出す（用意はセットアップで行う）。 */}
+        {status && !status.ffmpeg_available && (
+          <div className="vs-note warn">
+            <strong>1本につなぐには準備が要ります</strong>
+            <div>{status.hint}</div>
+            <div className="vs-muted vs-mt-4">
+              つながなくても、カット1本ずつなら「シーン・カット」の画面から保存できます。
+            </div>
+            <button
+              className="vs-btn ghost vs-mt-8"
+              onClick={() => void reloadStatus()}
+            >
+              もう一度確認する
+            </button>
+          </div>
+        )}
+        <div className="vs-field" style={{ marginTop: 12, maxWidth: 220 }}>
+          <label>フレームレート（fps）</label>
+          <select
+            className="vs-select"
+            value={fps ?? ""}
+            onChange={(e) => setFps(e.target.value ? Number(e.target.value) : null)}
+          >
+            <option value="">
+              {cutFps.length
+                ? `カットに合わせる（${cutFps[cutFps.length - 1]} fps）`
+                : "カットに合わせる"}
+            </option>
+            {[12, 16, 24, 30].map((value) => (
+              <option key={value} value={value}>{value} fps</option>
+            ))}
+          </select>
+          {/* 元のカットと違うfpsで書き出すと、コマの間引き・水増しが起きる。 */}
+          {cutFps.length > 1 ? (
+            <div className="vs-muted">
+              カットによってfpsが違います（{cutFps.join("・")} fps）。合わせるときは高いほうに揃えます。
+            </div>
+          ) : (
+            <div className="vs-muted">
+              カットと違う値にすると、コマが間引かれたり水増しされたりします。
+            </div>
+          )}
+        </div>
+        <div className="vs-field" style={{ marginTop: 12, maxWidth: 360 }}>
+          <label>シーンの切り替え</label>
+          <select
+            className="vs-select"
+            value={project.scene_transition}
+            onChange={(e) => saveTransition({ scene_transition: e.target.value as api.SceneTransition })}
+          >
+            {(Object.keys(SCENE_TRANSITION_LABELS) as api.SceneTransition[]).map((kind) => (
+              <option key={kind} value={kind}>{SCENE_TRANSITION_LABELS[kind]}</option>
+            ))}
+          </select>
+          <div className="vs-muted">
+            シーンが変わるところだけにかけます。同じシーンの中のカットのつなぎ目には入りません。
+            シーンごとに変えたいときは、「シーン・カット」の画面でそのシーンを開いて選べます。
+          </div>
+        </div>
+        <div className="vs-field vs-mt-12">
+          <label>暗転の長さ（秒）</label>
+          <TransitionSecondsInput
+            value={project.scene_transition_seconds}
+            onCommit={(seconds) => saveTransition({ scene_transition_seconds: seconds })}
+          />
+          <div className="vs-muted">
+            暗くなるまでと、明るくなるまでのそれぞれの長さです（{api.SCENE_TRANSITION_SECONDS_MIN}〜
+            {api.SCENE_TRANSITION_SECONDS_MAX}秒）。長さを決めていないシーンは、この長さになります。
+          </div>
+        </div>
+        <label style={{ cursor: "pointer", display: "block", marginTop: 8 }}>
+          <input
+            type="checkbox"
+            checked={project.scene_transition_edges}
+            onChange={(e) => saveTransition({ scene_transition_edges: e.target.checked })}
+          />{" "}
+          動画の始まりと終わりも暗転にする
+        </label>
+        <div className="vs-row vs-mt-12">
+          <button
+            className="vs-btn"
+            disabled={busy || !status?.ffmpeg_available}
+            onClick={() => void (async () => {
+              setBusy(true);
+              setError(null);
+              setSaved(null);
+              try {
+                const r = await api.exportProject(projectId, fps === null ? {} : { fps });
+                setResult({ shot_count: r.shot_count, audio_included: r.audio_included, fps: r.fps });
+                setExported(await api.getProjectExport(projectId));
+              } catch (e) {
+                setError(e instanceof Error ? e.message : String(e));
+              } finally {
+                setBusy(false);
+              }
+            })()}
+          >
+            {busy ? "書き出し中..." : exported?.exists ? "書き出し直す" : "書き出す"}
+          </button>
+          {/* 書き出した動画はアプリの中に残るので、画面を開き直しても取り出せる
+              （「さっき押したかどうか」で消さない）。 */}
+          {exported?.exists && (
+            <button className="vs-btn ghost" disabled={saving} onClick={saveExported}>
+              {saving ? "保存しています..." : "名前を付けて保存"}
+            </button>
+          )}
+        </div>
+        {exported?.exists && !result && (
+          <div className="vs-muted vs-mt-8">
+            書き出した動画があります（{formatBytes(exported.size_bytes)}）。
+            カットを作り直したときや、シーンの切り替えを変えたときは、書き出し直してください。
+          </div>
+        )}
+        {/* 音が入るのは全カットが音声付き（MiniMax H3）のときだけ。 */}
+        {result && (
+          <div className="vs-muted vs-mt-8">
+            {result.shot_count}カットを{result.fps} fps・
+            {result.audio_included
+              ? "音声付きで書き出しました。"
+              : "音声なしで書き出しました（音を入れるには全カットをMiniMax H3で作ります）。"}
+          </div>
+        )}
+        {saved && <p className="vs-ok vs-mt-8">「{saved}」を保存しました。</p>}
+      </div>
+
+    </div>
+  );
+}
+
+// ============================ 作品 ============================
