@@ -146,8 +146,10 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 .vs-list-item { border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: 12px 14px; background: var(--color-surface); }
 
 /* --- セットアップ画面（段階表示・トグル・不足への対処） --- */
-.vs-step-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-12); flex-wrap: wrap; margin-bottom: var(--space-8); }
-.vs-step-head h2 { margin: 0; font-size: 19px; }
+/* 画面・カードの見出し（SectionHead）。見出しの大きさはどの画面でもここで決める。 */
+.vs-section-head { display: flex; align-items: center; gap: var(--space-12); flex-wrap: wrap; margin-bottom: var(--space-10); }
+.vs-section-head h2 { margin: 0; font-size: var(--font-size-h2); }
+.vs-section-head-actions { display: flex; align-items: center; gap: var(--space-8); flex-wrap: wrap; margin-left: auto; }
 .vs-step-no { display: inline-block; margin-right: var(--space-10); color: var(--color-accent); font: 700 11px Georgia, serif; letter-spacing: .14em; vertical-align: 2px; }
 .vs-status { display: inline-block; padding: 3px 11px; border: 1px solid transparent; border-radius: var(--radius-pill); font-size: var(--font-size-xs); font-weight: 700; white-space: nowrap; }
 .vs-status.ok { border-color: var(--color-ok-border); background: var(--color-ok-bg); color: var(--color-ok); }
@@ -649,8 +651,6 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 .vs-character-card:hover { border-color: var(--color-primary); }
 .vs-character-card .vs-thumb { width: 100%; }
 .vs-character-card-open { justify-self: end; font-size: var(--font-size-sm); color: var(--color-primary); }
-.vs-screen-head { display: flex; align-items: center; gap: var(--space-12); flex-wrap: wrap; margin-bottom: var(--space-10); }
-.vs-screen-head h2 { margin: 0; font-size: var(--font-size-h2); }
 /* 手順の画面の終わり方。下へ送っても「保存して閉じる」「閉じる」が見えるよう下に留める。 */
 .vs-screen-footer { position: sticky; bottom: 0; z-index: 10; display: flex; gap: var(--space-10); flex-wrap: wrap; align-items: center; margin: 18px -20px -18px; padding: 12px 20px; background: var(--color-surface); border-top: 1px solid var(--color-border-soft); border-radius: 0 0 10px 10px; }
 .vs-step-rows { display: grid; gap: var(--space-10); margin: 12px 0 6px; }

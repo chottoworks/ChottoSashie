@@ -7,6 +7,7 @@ import { EngineStatus } from "./EngineStatus";
 import { HardwarePanel } from "./HardwarePanel";
 import { LocationSettings } from "./LocationSettings";
 import { SettingsDialog } from "./SettingsDialog";
+import { SectionHead } from "./SectionHead";
 import { EditableName } from "./EditableName";
 import { useLightbox } from "./Lightbox";
 import { PortraitCropper } from "./PortraitCropper";
@@ -595,12 +596,7 @@ function SetupPanel({
 
       {locationStep > 0 && (
         <div className="vs-card">
-          <div className="vs-step-head">
-            <h2>
-              <span className="vs-step-no">STEP {locationStep}</span>
-              作品の保存先を決める
-            </h2>
-          </div>
+          <SectionHead step={locationStep} title="作品の保存先を決める" />
           <p className="vs-muted">
             このままで構いません。別のドライブへ置きたいときに変えます。
           </p>
@@ -612,13 +608,15 @@ function SetupPanel({
       )}
 
       <div className="vs-card">
-        <div className="vs-step-head">
-          <h2>
-            <span className="vs-step-no">STEP {purposeStep}</span>
-            何を作りますか
-          </h2>
-          <StatusPill tone="ok">{videoEnabled ? "挿絵と動画" : "挿絵だけ"}</StatusPill>
-        </div>
+        <SectionHead
+          step={purposeStep}
+          title="何を作りますか"
+          actions={
+            <>
+              <StatusPill tone="ok">{videoEnabled ? "挿絵と動画" : "挿絵だけ"}</StatusPill>
+            </>
+          }
+        />
         <p className="vs-muted">
           どちらでも、作品・登場人物・背景・小物から静止画を作るところまでは同じです。
           動画を作る場合だけ、その静止画を動かす「シーン・カット」と「書き出し」が増えます。
@@ -649,12 +647,7 @@ function SetupPanel({
       </div>
 
       <div className="vs-card">
-        <div className="vs-step-head">
-          <h2>
-            <span className="vs-step-no">STEP {hardwareStep}</span>
-            この端末に合う設定を見る
-          </h2>
-        </div>
+        <SectionHead step={hardwareStep} title="この端末に合う設定を見る" />
         <p className="vs-muted">
           GPUのVRAMと世代、メモリの量で、動かせるモデルと生成方法、1枚あたりの待ち時間が変わります。
           調べた構成と、その構成で勧められる設定を出します。動画の作り方と人物候補の生成モデルは、
@@ -664,15 +657,17 @@ function SetupPanel({
       </div>
 
       <div className="vs-card">
-          <div className="vs-step-head">
-            <h2>
-              <span className="vs-step-no">STEP {configStep}</span>
-              ComfyUIの使い方を決める
-            </h2>
-            <StatusPill tone={config?.configured ? "ok" : "warn"}>
-              {config?.configured ? "保存済み" : "未保存"}
-            </StatusPill>
-          </div>
+          <SectionHead
+            step={configStep}
+            title="ComfyUIの使い方を決める"
+            actions={
+              <>
+                <StatusPill tone={config?.configured ? "ok" : "warn"}>
+                  {config?.configured ? "保存済み" : "未保存"}
+                </StatusPill>
+              </>
+            }
+          />
           <p className="vs-muted">ComfyUIをどう使うかを選びます。設定後は各生成が自動的にこの接続先を使います。</p>
           <div className="vs-field">
             <label>モード</label>
@@ -793,19 +788,21 @@ function SetupPanel({
       </div>
 
       <div className="vs-card">
-        <div className="vs-step-head">
-          <h2>
-            <span className="vs-step-no">STEP {prepareStep}</span>
-            ComfyUI環境を用意
-          </h2>
-          {!config?.configured ? (
-            <StatusPill tone="idle">設定待ち</StatusPill>
-          ) : (
-            <StatusPill tone={preparationPending ? "warn" : "ok"}>
-              {preparationPending ? "用意することがあります" : "用意できています"}
-            </StatusPill>
-          )}
-        </div>
+        <SectionHead
+          step={prepareStep}
+          title="ComfyUI環境を用意"
+          actions={
+            <>
+              {!config?.configured ? (
+                <StatusPill tone="idle">設定待ち</StatusPill>
+              ) : (
+                <StatusPill tone={preparationPending ? "warn" : "ok"}>
+                  {preparationPending ? "用意することがあります" : "用意できています"}
+                </StatusPill>
+              )}
+            </>
+          }
+        />
         <p className="vs-muted">
           生成に使うComfyUI本体とモデルを用意し、必要なノードとモデルが揃っているかを確かめます。
         </p>
@@ -1575,15 +1572,17 @@ function SetupPanel({
 
       {wizard && (
         <div className="vs-card">
-          <div className="vs-step-head">
-            <h2>
-              <span className="vs-step-no">STEP {doneStep}</span>
-              セットアップの完了
-            </h2>
-            <StatusPill tone={canComplete ? "ok" : "idle"}>
-              {canComplete ? "完了できます" : "まだ完了できません"}
-            </StatusPill>
-          </div>
+          <SectionHead
+            step={doneStep}
+            title="セットアップの完了"
+            actions={
+              <>
+                <StatusPill tone={canComplete ? "ok" : "idle"}>
+                  {canComplete ? "完了できます" : "まだ完了できません"}
+                </StatusPill>
+              </>
+            }
+          />
           <p className="vs-muted">
             完了するとこの画面は表示されなくなり、制作画面から使えます。設定はあとから「設定を確認・変更」で見直せます。
           </p>
@@ -1927,14 +1926,12 @@ function AssetsTab({
       <div ref={screenRef} className="vs-asset-screen">
         {error && <div className="vs-error">{error}</div>}
         <div className="vs-card">
-          <div className="vs-screen-head">
-            <button className="vs-btn ghost" onClick={closeGroup}>
-              ← 背景の一覧へ
-            </button>
-            {/* 名前の変更は各カードで行う（見出しと二重に置かない）。 */}
-            <h2>{base.name}</h2>
-            <span className="vs-pill">バリエーション{variations.length}枚</span>
-          </div>
+          {/* 名前の変更は各カードで行う（見出しと二重に置かない）。 */}
+          <SectionHead
+            back={{ label: "背景の一覧へ", onClick: closeGroup }}
+            title={base.name}
+            badges={<span className="vs-pill">バリエーション{variations.length}枚</span>}
+          />
           <p className="vs-muted">
             元の背景から「ここから背景を作る」で、小物を置いた背景や時間帯・天気を変えた背景
             （バリエーション）を作れます。静止画では、このグループのどれか1枚を選びます。
@@ -1942,7 +1939,7 @@ function AssetsTab({
           </p>
           {variationSource && (
             <div className="vs-card">
-              <h2>「{variationSource.name}」から背景を作る</h2>
+              <SectionHead title={`「${variationSource.name}」から背景を作る`} />
               <p className="vs-muted">
                 場所・構図・カメラの位置は元のまま、小物を置くか、時間帯・天気だけを変えます。
                 出来上がりは同じグループの背景として並び、静止画ではどれか1枚を選びます。
@@ -2096,7 +2093,7 @@ function AssetsTab({
     <div ref={screenRef} className="vs-asset-screen">
       {error && <div className="vs-error">{error}</div>}
       <div className="vs-card">
-        <h2>{title}を追加</h2>
+        <SectionHead title={`${title}を追加`} />
         <div className="vs-row">
           <input className="vs-input" style={{ maxWidth: 280 }} placeholder={`名前（${nameExample}）`} value={name} onChange={(e) => setName(e.target.value)} />
           <button
@@ -2433,7 +2430,7 @@ function CharactersTab({ projectId, propsRevision }: { projectId: string; propsR
     <div ref={listRef} className="vs-character-list">
       {error && <div className="vs-error">{error}</div>}
       <div className="vs-card">
-        <h2>登場人物を追加</h2>
+        <SectionHead title="登場人物を追加" />
         <div className="vs-row vs-mb-12">
           <input className="vs-input" style={{ maxWidth: 240 }} placeholder="名前" value={name} onChange={(e) => setName(e.target.value)} />
           <button
@@ -4123,7 +4120,7 @@ function StillImagesTab({ projectId, projectName }: { projectId: string; project
 
       {showCreate && (
         <div className="vs-card">
-          <h2>静止画を作成</h2>
+          <SectionHead title="静止画を作成" />
           <p className="vs-muted">
             背景と、登場人物の立ち絵を1枚に合成します。ここで出来上がった1枚が挿絵になります。
           </p>
@@ -5689,7 +5686,7 @@ function ExportTab({
     <div>
       {error && <div className="vs-error">{error}</div>}
       <div className="vs-card">
-        <h2>1本の動画に書き出し</h2>
+        <SectionHead title="1本の動画に書き出し" />
         <p className="vs-muted">全カットを物語順につなぎ、1本のmp4として書き出します。</p>
         {/* 作り方を混ぜると大きさが違う（Wan 2.2 は1280x720、MiniMax H3 は1344x768）。
             絵を切り落とさず、余白で揃えることを先に伝える。 */}
@@ -6173,7 +6170,7 @@ export function App() {
 
           {tab === "project" && (
           <div className="vs-card vs-project-bar">
-            <h2>作品</h2>
+            <SectionHead title="作品" />
             <p className="vs-muted">
               作品を選ぶと、その作品の登場人物・背景・小物を作り、組み合わせて静止画にできます。
               {videoEnabled && "作った静止画は、シーンとしてカットを足せば動画にできます。"}
