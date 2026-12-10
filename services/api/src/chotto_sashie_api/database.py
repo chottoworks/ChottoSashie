@@ -409,6 +409,21 @@ def _add_land_on_next_scene(connection: sqlite3.Connection) -> None:
     )
 
 
+def _add_checked_column(connection: sqlite3.Connection, table: str, definition: str) -> None:
+    """CHECK 付きの列を足す。先に今ある行をすべて書き直してから ALTER する。
+
+    CHECK 付きの列を足すと、SQLite は表全体を quick_check で確かめる。3.46 より前の
+    SQLite（Windows の Python 3.11 に付くものなど）では、後から ALTER で足した REAL 列
+    （既定値あり）を、その列が書かれる前からある行で「NULL」と誤って数え、
+    「NOT NULL constraint failed」で止まる。行を書き直すと既定値が実際に書き込まれ、
+    誤りが出なくなる。中身は変わらない。
+    """
+    columns = connection.execute(f"PRAGMA table_info({table})").fetchall()
+    column = next(row["name"] for row in columns if not row["pk"])
+    connection.execute(f"UPDATE {table} SET {column} = {column}")
+    connection.execute(f"ALTER TABLE {table} ADD COLUMN {definition}")
+
+
 def _add_video_engine_settings(connection: sqlite3.Connection) -> None:
     """作品に動画の作り方と新しいカットの長さを、カットに作り方の上書きを足す。
 
@@ -419,18 +434,23 @@ def _add_video_engine_settings(connection: sqlite3.Connection) -> None:
         "SELECT value FROM preferences WHERE key = 'video_engine'"
     ).fetchone()
     engine = row["value"] if row and row["value"] in ("wan22", "minimax_h3") else "wan22"
-    connection.execute(
-        "ALTER TABLE projects ADD COLUMN video_engine TEXT NOT NULL DEFAULT 'wan22' "
-        "CHECK (video_engine IN ('wan22', 'minimax_h3'))"
+    _add_checked_column(
+        connection,
+        "projects",
+        "video_engine TEXT NOT NULL DEFAULT 'wan22' "
+        "CHECK (video_engine IN ('wan22', 'minimax_h3'))",
     )
-    connection.execute(
-        "ALTER TABLE projects ADD COLUMN shot_duration_seconds REAL NOT NULL DEFAULT 5.0 "
-        "CHECK (shot_duration_seconds > 0)"
+    _add_checked_column(
+        connection,
+        "projects",
+        "shot_duration_seconds REAL NOT NULL DEFAULT 5.0 CHECK (shot_duration_seconds > 0)",
     )
     connection.execute("UPDATE projects SET video_engine = ?", (engine,))
-    connection.execute(
-        "ALTER TABLE shots ADD COLUMN video_engine TEXT NOT NULL DEFAULT '' "
-        "CHECK (video_engine IN ('', 'wan22', 'minimax_h3'))"
+    _add_checked_column(
+        connection,
+        "shots",
+        "video_engine TEXT NOT NULL DEFAULT '' "
+        "CHECK (video_engine IN ('', 'wan22', 'minimax_h3'))",
     )
 
 

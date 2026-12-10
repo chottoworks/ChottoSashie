@@ -378,6 +378,41 @@ def test_initialize_joins_the_scenes_of_a_version_6_database_as_before(tmp_path:
     assert dict(scene) == {"scene_transition": "project", "scene_transition_seconds": None}
 
 
+def test_initialize_brings_version_6_projects_past_the_checked_columns_of_version_9(
+    tmp_path: Path,
+) -> None:
+    """版7で足した REAL 列を持つ作品があっても、版9の CHECK 付きの列を足せる。
+
+    3.46 より前の SQLite は、その列が書かれる前からある行を CHECK 付きの列を足すときの
+    検査で NULL と誤って数え、起動できなかった。
+    """
+    database = Database(tmp_path / "video-api.sqlite3")
+    database.initialize()
+    with database.connect() as connection:
+        _drop_video_engine_settings(connection)
+        _drop_land_on_next_scene(connection)
+        _drop_scene_transitions(connection)
+        connection.execute("UPDATE schema_meta SET value = '6' WHERE key = 'schema_version'")
+        connection.execute(
+            "INSERT INTO projects(id, name, created_at, updated_at) VALUES ('p', '作品', 'now', 'now')"
+        )
+
+    database.initialize()
+
+    with database.connect() as connection:
+        check = [row[0] for row in connection.execute("PRAGMA quick_check").fetchall()]
+        project = connection.execute(
+            "SELECT scene_transition_seconds, video_engine, shot_duration_seconds "
+            "FROM projects WHERE id = 'p'"
+        ).fetchone()
+    assert check == ["ok"]
+    assert dict(project) == {
+        "scene_transition_seconds": 0.5,
+        "video_engine": "wan22",
+        "shot_duration_seconds": 5.0,
+    }
+
+
 def test_initialize_leaves_the_shots_of_a_version_7_database_without_a_landing(
     tmp_path: Path,
 ) -> None:
