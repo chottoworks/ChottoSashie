@@ -8,6 +8,7 @@ ComfyUI同梱の公式テンプレートに合わせてあるので、文の形�
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 import pytest
@@ -359,7 +360,20 @@ def test_prune_end_image_removes_the_optional_keyframe_input() -> None:
 
 def test_recompose_prompt_pins_identity_and_place() -> None:
     prompt = build_recompose_prompt("バストアップに寄る")
+    # 利用者の指示は日本語のまま入れる。
     assert "バストアップに寄る" in prompt
-    # 人物と場所を変えないことを明示しないと、別人・別の場所になる。
-    assert "Keep the same characters" in prompt
+    # 「image 1 の編集」と言い切り、カメラ以外はそのまま保たせる（§10.4）。
+    assert prompt.startswith("Edit image 1.")
     assert "Change only the camera" in prompt
+    assert "Everything else stays exactly as in image 1" in prompt
+
+
+def test_recompose_prompt_does_not_name_style() -> None:
+    prompt = build_recompose_prompt("引きの画にする")
+    # 画風・描線を名指しすると絵全体が描き直される（§10.4）。
+    words = set(re.findall(r"[a-z]+", prompt.lower()))
+    for word in ("style", "photographic", "illustrated", "shading", "coloring", "line"):
+        assert word not in words
+    # 指示文以外に日本語を混ぜない。
+    assert "画風" not in prompt
+    assert build_recompose_prompt("").isascii()
