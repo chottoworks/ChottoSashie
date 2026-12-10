@@ -4,6 +4,7 @@ import type { Project } from "../api";
 import { SectionHead } from "../SectionHead";
 import { formatBytes, safeFileName } from "../format";
 import { SCENE_TRANSITION_LABELS, TransitionSecondsInput } from "./ScenesTab";
+import { ExtraToggles } from "../parts";
 
 export function ExportTab({
   project,
@@ -28,7 +29,11 @@ export function ExportTab({
   // 違う作品へ前の作品の値が持ち越され、コマの間引き・水増しが起きる（H3で作ったカットを、
   // 別の作品で選んだ16fpsのまま書き出すなど）。
   const [fps, setFps] = useState<number | null>(null);
+  // フレームレートは普段カットに合わせたままでよいので、小さなボタンから開く。
+  const [fpsOpen, setFpsOpen] = useState(false);
   const cutFps = exported?.cut_fps ?? [];
+  // fps を変えているとき・カットの fps が分かれているときは、欄を開いたままにする。
+  const fpsShown = fpsOpen || fps !== null || cutFps.length > 1;
 
   const reloadStatus = useCallback(async () => {
     try {
@@ -82,12 +87,15 @@ export function ExportTab({
         <SectionHead title="1本の動画に書き出し" />
         <p className="vs-muted">全カットを物語順につなぎ、1本のmp4として書き出します。</p>
         {/* 作り方を混ぜると大きさが違う（Wan 2.2 は1280x720、MiniMax H3 は1344x768）。
-            絵を切り落とさず、余白で揃えることを先に伝える。 */}
-        <p className="vs-muted">
-          大きさの違うカットが混ざるとき（Wan 2.2 と MiniMax H3 を混ぜたときなど）は、
-          いちばん大きいカットに合わせて拡大し、縦横比の違う分は上下か左右に黒い帯を付けます。絵は切れません。
-          音声の無いカット（Wan 2.2）の間は無音になります。
-        </p>
+            絵を切り落とさず、余白で揃えることを先に伝える。混ぜていない作品には関係ないので、
+            カットの fps が分かれているとき（＝作り方が混ざっているとき）だけ出す。 */}
+        {cutFps.length > 1 && (
+          <p className="vs-muted">
+            大きさの違うカットが混ざるとき（Wan 2.2 と MiniMax H3 を混ぜたときなど）は、
+            いちばん大きいカットに合わせて拡大し、縦横比の違う分は上下か左右に黒い帯を付けます。絵は切れません。
+            音声の無いカット（Wan 2.2）の間は無音になります。
+          </p>
+        )}
         {status?.ffmpeg_available && <div className="vs-ok">書き出せます</div>}
         {/* 押せないままにせず、どこへ行けば揃うかを出す（用意はセットアップで行う）。 */}
         {status && !status.ffmpeg_available && (
@@ -105,33 +113,6 @@ export function ExportTab({
             </button>
           </div>
         )}
-        <div className="vs-field" style={{ marginTop: 12, maxWidth: 220 }}>
-          <label>フレームレート（fps）</label>
-          <select
-            className="vs-select"
-            value={fps ?? ""}
-            onChange={(e) => setFps(e.target.value ? Number(e.target.value) : null)}
-          >
-            <option value="">
-              {cutFps.length
-                ? `カットに合わせる（${cutFps[cutFps.length - 1]} fps）`
-                : "カットに合わせる"}
-            </option>
-            {[12, 16, 24, 30].map((value) => (
-              <option key={value} value={value}>{value} fps</option>
-            ))}
-          </select>
-          {/* 元のカットと違うfpsで書き出すと、コマの間引き・水増しが起きる。 */}
-          {cutFps.length > 1 ? (
-            <div className="vs-muted">
-              カットによってfpsが違います（{cutFps.join("・")} fps）。合わせるときは高いほうに揃えます。
-            </div>
-          ) : (
-            <div className="vs-muted">
-              カットと違う値にすると、コマが間引かれたり水増しされたりします。
-            </div>
-          )}
-        </div>
         <div className="vs-field" style={{ marginTop: 12, maxWidth: 360 }}>
           <label>シーンの切り替え</label>
           <select
@@ -144,21 +125,24 @@ export function ExportTab({
             ))}
           </select>
           <div className="vs-muted">
-            シーンが変わるところだけにかけます。同じシーンの中のカットのつなぎ目には入りません。
-            シーンごとに変えたいときは、「シーン・カット」の画面でそのシーンを開いて選べます。
+            シーンが変わるところだけにかけます。シーンごとに変えるときは「シーン・カット」の画面で選べます。
           </div>
         </div>
-        <div className="vs-field vs-mt-12">
-          <label>暗転の長さ（秒）</label>
-          <TransitionSecondsInput
-            value={project.scene_transition_seconds}
-            onCommit={(seconds) => saveTransition({ scene_transition_seconds: seconds })}
-          />
-          <div className="vs-muted">
-            暗くなるまでと、明るくなるまでのそれぞれの長さです（{api.SCENE_TRANSITION_SECONDS_MIN}〜
-            {api.SCENE_TRANSITION_SECONDS_MAX}秒）。長さを決めていないシーンは、この長さになります。
+        {/* 暗転の長さは、シーンの切り替えか始まり・終わりに暗転をかけるときだけ意味がある。
+            始まり・終わりの暗転は切り替えと別に効くので、常に出す。 */}
+        {(project.scene_transition === "fade" || project.scene_transition_edges) && (
+          <div className="vs-field vs-mt-12">
+            <label>暗転の長さ（秒）</label>
+            <TransitionSecondsInput
+              value={project.scene_transition_seconds}
+              onCommit={(seconds) => saveTransition({ scene_transition_seconds: seconds })}
+            />
+            <div className="vs-muted">
+              暗くなるまでと、明るくなるまでのそれぞれの長さです（{api.SCENE_TRANSITION_SECONDS_MIN}〜
+              {api.SCENE_TRANSITION_SECONDS_MAX}秒）。長さを決めていないシーンは、この長さになります。
+            </div>
           </div>
-        </div>
+        )}
         <label style={{ cursor: "pointer", display: "block", marginTop: 8 }}>
           <input
             type="checkbox"
@@ -167,6 +151,40 @@ export function ExportTab({
           />{" "}
           動画の始まりと終わりも暗転にする
         </label>
+        {fpsShown ? (
+          <div className="vs-field" style={{ marginTop: 12, maxWidth: 220 }}>
+            <label>フレームレート（fps）</label>
+            <select
+              className="vs-select"
+              value={fps ?? ""}
+              onChange={(e) => setFps(e.target.value ? Number(e.target.value) : null)}
+            >
+              <option value="">
+                {cutFps.length
+                  ? `カットに合わせる（${cutFps[cutFps.length - 1]} fps）`
+                  : "カットに合わせる"}
+              </option>
+              {[12, 16, 24, 30].map((value) => (
+                <option key={value} value={value}>{value} fps</option>
+              ))}
+            </select>
+            {/* 元のカットと違うfpsで書き出すと、コマの間引き・水増しが起きる。 */}
+            {cutFps.length > 1 ? (
+              <div className="vs-muted">
+                カットによってfpsが違います（{cutFps.join("・")} fps）。合わせるときは高いほうに揃えます。
+              </div>
+            ) : (
+              <div className="vs-muted">
+                カットと違う値にすると、コマが間引かれたり水増しされたりします。
+              </div>
+            )}
+          </div>
+        ) : (
+          // 普段はカットに合わせたままでよいので、小さなボタンから開く。
+          <ExtraToggles
+            items={[{ key: "fps", label: "フレームレートを変える", open: false, onToggle: () => setFpsOpen(true) }]}
+          />
+        )}
         {/* 動画の無いカットは飛ばして繋ぐ。書き出す前に、どのカットが抜けるかを出す。 */}
         {exported && exported.missing_shots.length > 0 && (
           <div className="vs-note warn vs-mt-12">

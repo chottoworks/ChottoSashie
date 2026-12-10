@@ -5,7 +5,7 @@ import { useLightbox } from "../Lightbox";
 import { safeFileName } from "../format";
 import { useDeletion } from "../useDeletion";
 import { useJobRunner } from "../jobs";
-import { Progress } from "../parts";
+import { ExtraToggles, Progress, type ExtraToggle } from "../parts";
 
 /** 尺の表示（小数点以下1桁まで、末尾の0は落とす）。 */
 function formatSeconds(seconds: number): string {
@@ -317,6 +317,38 @@ export function ShotCard({
   const endFrameBlockedReason = audio ? shot.end_frame_blocked_reason : "";
   const videoUrl = api.shotVideoSrc(shot);
 
+  // たまにしか使わない指定（起点・着地の絵、ビート、生成に使う文、コメント、作り方）は、
+  // 小さなボタンを押したときだけ開く。使っている指定は、押さなくても開いたままにする
+  // （指定が効いているのに見えない、ということを起こさない）。
+  const [extraOpen, setExtraOpen] = useState<Partial<Record<ShotExtra, boolean>>>({});
+  const extraInUse: Record<ShotExtra, boolean> = {
+    frames:
+      shot.has_custom_start_frame ||
+      shot.composition_prompt.trim() !== "" ||
+      (audio && (shot.has_custom_end_frame || shot.land_on_next_scene)),
+    beats: shot.beats.length > 0,
+    prompt: locked,
+    note: false,
+    engine: Boolean(shot.video_engine),
+  };
+  const showExtra = (key: ShotExtra) => extraInUse[key] || Boolean(extraOpen[key]);
+  const extraToggles: ExtraToggle[] = (
+    [
+      ["frames", audio ? "起点・着地の絵を変える" : "起点の構図を変える"],
+      ["beats", "ビートで時間を分ける"],
+      ["prompt", "生成に使う文を見る"],
+      ["note", shot.note.trim() ? "コメントを直す" : "コメントを書く"],
+      ["engine", "このカットだけ作り方を変える"],
+    ] as const
+  )
+    .filter(([key]) => !extraInUse[key])
+    .map(([key, label]) => ({
+      key,
+      label,
+      open: Boolean(extraOpen[key]),
+      onToggle: () => setExtraOpen((current) => ({ ...current, [key]: !current[key] })),
+    }));
+
   return (
     <div className="vs-list-item vs-mt-10">
       <div className="vs-row" style={{ justifyContent: "space-between" }}>
@@ -466,145 +498,6 @@ export function ShotCard({
           {locked && <span className="vs-pill">文を書き直し中</span>}
         </summary>
 
-        {/* --- 起点と構図 --- */}
-        <div className="vs-field">
-          <label>起点の構図</label>
-          <input
-            className="vs-input"
-            value={fields.composition_prompt ?? ""}
-            placeholder="例: バストアップにする、背後から見た構図にする"
-            onChange={(e) => setFields({ ...fields, composition_prompt: e.target.value })}
-            onBlur={() => save({ composition_prompt: fields.composition_prompt ?? "" })}
-          />
-          <div className="vs-muted">
-            このカットの最初の1枚を、構図を変えて作り直すための指示です。書いただけでは使われず、「起点を作り直す」を押したときに作り直します。カットの中でカメラを動かしたいときは、動き・カメラワークの指示（ビートがあるときは各ビートの欄）に書いてください。
-          </div>
-          <div className="vs-row">
-            <button
-              className="vs-btn ghost"
-              disabled={busy || !(fields.composition_prompt ?? "").trim()}
-              onClick={() =>
-                void runner.run(
-                  async () => {
-                    await api.updateShot(shot.id, { composition_prompt: fields.composition_prompt ?? "" });
-                    const r = await api.composeShotFrame(shot.id, { target: "start" });
-                    return { job_id: r.job_id };
-                  },
-                  reload,
-                  setError,
-                  shot.id,
-                )
-              }
-            >
-              起点を作り直す
-            </button>
-            {shot.has_custom_start_frame && (
-              <button
-                className="vs-btn ghost"
-                disabled={busy}
-                onClick={() => void (async () => {
-                  try {
-                    await api.clearShotFrame(shot.id, "start");
-                    await reload();
-                  } catch (e) {
-                    setError(e instanceof Error ? e.message : String(e));
-                  }
-                })()}
-              >
-                外して続きに戻す
-              </button>
-            )}
-            {audio && (
-              <button
-                className="vs-btn ghost"
-                disabled={
-                  busy || shot.land_on_next_scene || !(fields.composition_prompt ?? "").trim()
-                }
-                onClick={() =>
-                  void runner.run(
-                    async () => {
-                      const r = await api.composeShotFrame(shot.id, {
-                        target: "end",
-                        composition_prompt: fields.composition_prompt ?? "",
-                      });
-                      return { job_id: r.job_id };
-                    },
-                    reload,
-                    setError,
-                    shot.id,
-                  )
-                }
-              >
-                {shot.has_custom_end_frame ? "着地の絵を作り直す" : "着地の絵にする"}
-              </button>
-            )}
-          </div>
-          {shot.has_custom_end_frame && audio && (
-            <div className="vs-row">
-              <span className="vs-muted">終わりの構図を固定しています。</span>
-              <button
-                className="vs-btn ghost"
-                disabled={busy}
-                onClick={() => void (async () => {
-                  try {
-                    await api.clearShotFrame(shot.id, "end");
-                    await reload();
-                  } catch (e) {
-                    setError(e instanceof Error ? e.message : String(e));
-                  }
-                })()}
-              >
-                着地の絵を外す
-              </button>
-            </div>
-          )}
-        </div>
-
-        {/* --- 次のシーンへの着地: 着地を固定できる作り方（音声付き）のときだけ出す --- */}
-        {audio && (
-          <div className="vs-field">
-            <label>次のシーンへの着地</label>
-            <label style={{ cursor: "pointer", display: "block" }}>
-              <input
-                type="checkbox"
-                checked={shot.land_on_next_scene}
-                // 外すのはいつでもできる。指定できるのは、着地の絵が1つに決まるときだけ。
-                disabled={
-                  busy ||
-                  (!shot.land_on_next_scene && (!shot.is_last_in_scene || shot.has_custom_end_frame))
-                }
-                onChange={(e) => save({ land_on_next_scene: e.target.checked })}
-              />{" "}
-              次のシーンの静止画を着地の絵にする
-            </label>
-            <div className="vs-muted">
-              このカットの動画を、次のシーンの静止画で終わるように作ります。次のシーンはその静止画から始まります。指定できるのは、シーンの最後のカットです。
-            </div>
-            {!shot.land_on_next_scene && shot.is_last_in_scene && shot.has_custom_end_frame && (
-              <div className="vs-muted">
-                構図を変えて作った着地の絵があるあいだは指定できません。先に「着地の絵を外す」を押してください。
-              </div>
-            )}
-            {shot.land_on_next_scene && shot.end_frame_blocked_reason && (
-              <div className="vs-warn vs-block-reason">{shot.end_frame_blocked_reason}</div>
-            )}
-          </div>
-        )}
-
-        <div className="vs-field">
-          <label>コメント</label>
-          <textarea
-            className="vs-textarea"
-            value={fields.note ?? ""}
-            placeholder="例: あとで撮り直す"
-            onChange={(e) => setFields({ ...fields, note: e.target.value })}
-            onBlur={() => save({ note: fields.note ?? "" })}
-          />
-          <div className="vs-muted">
-            自分用の覚え書きです。カットの一覧にそのまま出ます。生成の内容には影響しません。
-          </div>
-        </div>
-
         {locked && (
           <div className="vs-note warn">
             <strong>生成に使う文を直接書き直しています</strong>
@@ -671,25 +564,105 @@ export function ShotCard({
               onChange={(e) => setFields({ ...fields, music_prompt: e.target.value })}
               onBlur={() => save({ music_prompt: fields.music_prompt ?? "" })}
             />
-            {!shot.speech_lines.some((line) => line.text.trim()) && shot.beats.length === 0 && (
-              <div className="vs-muted">
-                セリフが空なので、このカットでは人物が声を出しません。
-              </div>
-            )}
           </div>
         )}
 
-        {/* --- ビート（カット内の時間割り） --- */}
-        <div className="vs-field">
-          <label>カット内の時間割り（ビート）</label>
-          {shot.beats.length === 0 ? (
-            <div className="vs-muted">
-              ビートを足すと、1つのカットの中で動きとセリフを時間ごとに分けられます。
-            </div>
-          ) : (
-            shot.beats.map((beat) => (
-              <div key={beat.id} className="vs-row" style={{ alignItems: "flex-start", gap: 8, marginTop: 6 }}>
-                <span className="vs-pill">{formatSeconds(beat.start_seconds)}〜</span>
+
+        {/* ビートはあるときだけ、指示の欄の代わりに出す（足すのは下の小さなボタンから）。 */}
+        {showExtra("beats") && (
+          <>
+            {/* --- ビート（カット内の時間割り） --- */}
+            <div className="vs-field">
+              <label>カット内の時間割り（ビート）</label>
+              {shot.beats.length === 0 ? (
+                <div className="vs-muted">
+                  ビートを足すと、1つのカットの中で動きとセリフを時間ごとに分けられます。
+                </div>
+              ) : (
+                shot.beats.map((beat) => (
+                  <div key={beat.id} className="vs-row" style={{ alignItems: "flex-start", gap: 8, marginTop: 6 }}>
+                    <span className="vs-pill">{formatSeconds(beat.start_seconds)}〜</span>
+                    <input
+                      className="vs-input"
+                      style={{ width: 72 }}
+                      type="number"
+                      min={0.5}
+                      step={0.5}
+                      disabled={locked}
+                      defaultValue={beat.duration_seconds}
+                      onBlur={(e) => void (async () => {
+                        const value = Number(e.target.value);
+                        if (!Number.isFinite(value) || value <= 0 || value === beat.duration_seconds) return;
+                        try {
+                          await api.updateShotBeat(beat.id, { duration_seconds: value });
+                          await reload();
+                        } catch (err) {
+                          setError(err instanceof Error ? err.message : String(err));
+                        }
+                      })()}
+                    />
+                    <div style={{ flex: 1 }}>
+                      <input
+                        className="vs-input"
+                        disabled={locked}
+                        defaultValue={beat.motion_prompt}
+                        placeholder="この区間の動き・カメラワーク"
+                        onBlur={(e) => void (async () => {
+                          if (e.target.value === beat.motion_prompt) return;
+                          try {
+                            await api.updateShotBeat(beat.id, { motion_prompt: e.target.value });
+                            await reload();
+                          } catch (err) {
+                            setError(err instanceof Error ? err.message : String(err));
+                          }
+                        })()}
+                      />
+                      {audio && (
+                        <div className="vs-mt-4">
+                          <SpeechLinesEditor
+                            lines={beat.speech_lines}
+                            people={people}
+                            disabled={locked}
+                            onSave={(lines) => saveBeatLines(beat.id, lines)}
+                          />
+                        </div>
+                      )}
+                      {beat.has_segment_video && (
+                        <button
+                          className="vs-shot-video"
+                          onClick={() => lightbox.open(
+                            api.shotBeatVideoSrc(shot, beat.id),
+                            `カット #${shot.ordinal} のビート #${beat.ordinal}`,
+                            beat.segment_video_format === "mp4" ? "video" : "image",
+                          )}
+                        >
+                          {beat.segment_video_format === "mp4" ? (
+                            <video src={api.shotBeatVideoSrc(shot, beat.id)} muted loop autoPlay playsInline />
+                          ) : (
+                            <img src={api.shotBeatVideoSrc(shot, beat.id)} alt="この区間の動画" />
+                          )}
+                          <span className="vs-muted">この区間（クリックで拡大）</span>
+                        </button>
+                      )}
+                    </div>
+                    <button
+                      className="vs-btn danger"
+                      disabled={busy || locked}
+                      onClick={() => void (async () => {
+                        try {
+                          await api.deleteShotBeat(beat.id);
+                          await reload();
+                        } catch (err) {
+                          setError(err instanceof Error ? err.message : String(err));
+                        }
+                      })()}
+                    >
+                      削除
+                    </button>
+                  </div>
+                ))
+              )}
+              <div className="vs-row" style={{ marginTop: 8, alignItems: "flex-start", gap: 8 }}>
                 <input
                   className="vs-input"
                   style={{ width: 72 }}
@@ -697,149 +670,224 @@ export function ShotCard({
                   min={0.5}
                   step={0.5}
                   disabled={locked}
-                  defaultValue={beat.duration_seconds}
-                  onBlur={(e) => void (async () => {
-                    const value = Number(e.target.value);
-                    if (!Number.isFinite(value) || value <= 0 || value === beat.duration_seconds) return;
-                    try {
-                      await api.updateShotBeat(beat.id, { duration_seconds: value });
-                      await reload();
-                    } catch (err) {
-                      setError(err instanceof Error ? err.message : String(err));
-                    }
-                  })()}
+                  value={beatDraft.duration_seconds}
+                  onChange={(e) => setBeatDraft({ ...beatDraft, duration_seconds: Number(e.target.value) })}
                 />
-                <div style={{ flex: 1 }}>
-                  <input
-                    className="vs-input"
-                    disabled={locked}
-                    defaultValue={beat.motion_prompt}
-                    placeholder="この区間の動き・カメラワーク"
-                    onBlur={(e) => void (async () => {
-                      if (e.target.value === beat.motion_prompt) return;
-                      try {
-                        await api.updateShotBeat(beat.id, { motion_prompt: e.target.value });
-                        await reload();
-                      } catch (err) {
-                        setError(err instanceof Error ? err.message : String(err));
-                      }
-                    })()}
-                  />
-                  {audio && (
-                    <div className="vs-mt-4">
-                      <SpeechLinesEditor
-                        lines={beat.speech_lines}
-                        people={people}
-                        disabled={locked}
-                        onSave={(lines) => saveBeatLines(beat.id, lines)}
-                      />
-                    </div>
-                  )}
-                  {beat.has_segment_video && (
-                    <button
-                      className="vs-shot-video"
-                      onClick={() => lightbox.open(
-                        api.shotBeatVideoSrc(shot, beat.id),
-                        `カット #${shot.ordinal} のビート #${beat.ordinal}`,
-                        beat.segment_video_format === "mp4" ? "video" : "image",
-                      )}
-                    >
-                      {beat.segment_video_format === "mp4" ? (
-                        <video src={api.shotBeatVideoSrc(shot, beat.id)} muted loop autoPlay playsInline />
-                      ) : (
-                        <img src={api.shotBeatVideoSrc(shot, beat.id)} alt="この区間の動画" />
-                      )}
-                      <span className="vs-muted">この区間（クリックで拡大）</span>
-                    </button>
-                  )}
-                </div>
+                <input
+                  className="vs-input"
+                  style={{ flex: 1 }}
+                  disabled={locked}
+                  value={beatDraft.motion_prompt}
+                  placeholder="足すビートの動き・カメラワーク"
+                  onChange={(e) => setBeatDraft({ ...beatDraft, motion_prompt: e.target.value })}
+                />
                 <button
-                  className="vs-btn danger"
+                  className="vs-btn ghost"
                   disabled={busy || locked}
                   onClick={() => void (async () => {
                     try {
-                      await api.deleteShotBeat(beat.id);
+                      await pendingSave.current;
+                      await api.createShotBeat(shot.id, beatDraft);
+                      setBeatDraft({ duration_seconds: 3, motion_prompt: "" });
                       await reload();
                     } catch (err) {
                       setError(err instanceof Error ? err.message : String(err));
                     }
                   })()}
                 >
-                  削除
+                  ビートを足す
                 </button>
               </div>
-            ))
-          )}
-          <div className="vs-row" style={{ marginTop: 8, alignItems: "flex-start", gap: 8 }}>
-            <input
-              className="vs-input"
-              style={{ width: 72 }}
-              type="number"
-              min={0.5}
-              step={0.5}
-              disabled={locked}
-              value={beatDraft.duration_seconds}
-              onChange={(e) => setBeatDraft({ ...beatDraft, duration_seconds: Number(e.target.value) })}
-            />
-            <input
-              className="vs-input"
-              style={{ flex: 1 }}
-              disabled={locked}
-              value={beatDraft.motion_prompt}
-              placeholder="足すビートの動き・カメラワーク"
-              onChange={(e) => setBeatDraft({ ...beatDraft, motion_prompt: e.target.value })}
-            />
-            <button
-              className="vs-btn ghost"
-              disabled={busy || locked}
-              onClick={() => void (async () => {
-                try {
-                  await pendingSave.current;
-                  await api.createShotBeat(shot.id, beatDraft);
-                  setBeatDraft({ duration_seconds: 3, motion_prompt: "" });
-                  await reload();
-                } catch (err) {
-                  setError(err instanceof Error ? err.message : String(err));
-                }
-              })()}
-            >
-              ビートを足す
-            </button>
-          </div>
-        </div>
+            </div>
 
-        {shot.beats.length > 1 && (
-          <div className="vs-field">
-            <label>ビートの作り方</label>
-            <select
-              className="vs-select"
-              disabled={locked}
-              value={shot.timeline_mode}
-              onChange={(e) => save({ timeline_mode: e.target.value as api.TimelineMode })}
-            >
-              <option value="single">まとめて1回で作る（速い・時間の割り振りはモデル任せ）</option>
-              <option value="split">ビートごとに分けて作る（時間どおり・ビートの数だけ時間がかかる）</option>
-            </select>
-          </div>
+            {shot.beats.length > 1 && (
+              <div className="vs-field">
+                <label>ビートの作り方</label>
+                <select
+                  className="vs-select"
+                  disabled={locked}
+                  value={shot.timeline_mode}
+                  onChange={(e) => save({ timeline_mode: e.target.value as api.TimelineMode })}
+                >
+                  <option value="single">まとめて1回で作る（速い・時間の割り振りはモデル任せ）</option>
+                  <option value="split">ビートごとに分けて作る（時間どおり・ビートの数だけ時間がかかる）</option>
+                </select>
+              </div>
+            )}
+
+          </>
         )}
 
-        {/* --- 生成に使う文（用意できたものだけを出す） --- */}
-        <ShotPromptPanel
-          shot={shot}
-          prompt={prompt}
-          drafts={drafts}
-          setDrafts={setDrafts}
-          busy={busy}
-          onPrepare={preparePrompt}
-          onSetEditMode={setEditMode}
-          onSaveDrafts={saveDrafts}
-        />
-        {/* 作り方は作品で決める。このカットだけ変えたいとき（特殊な場合）の口は小さく置く。 */}
-        <ShotEngineOverride
-          shot={shot}
-          disabled={busy || locked}
-          onChange={(value) => save({ video_engine: value })}
-        />
+        {/* --- たまにしか使わない指定は小さなボタンにまとめ、押したときと使っているときだけ開く --- */}
+        <ExtraToggles items={extraToggles} />
+        {showExtra("frames") && (
+          <div className="vs-extra-panel">
+            {/* --- 起点と構図 --- */}
+            <div className="vs-field">
+              <label>起点の構図</label>
+              <input
+                className="vs-input"
+                value={fields.composition_prompt ?? ""}
+                placeholder="例: バストアップにする、背後から見た構図にする"
+                onChange={(e) => setFields({ ...fields, composition_prompt: e.target.value })}
+                onBlur={() => save({ composition_prompt: fields.composition_prompt ?? "" })}
+              />
+              <div className="vs-muted">
+                最初の1枚を、この指示で作り直します（書いただけでは使われません）。カットの中のカメラの動きは、動き・カメラワークの指示に書いてください。
+              </div>
+              <div className="vs-row">
+                <button
+                  className="vs-btn ghost"
+                  disabled={busy || !(fields.composition_prompt ?? "").trim()}
+                  onClick={() =>
+                    void runner.run(
+                      async () => {
+                        await api.updateShot(shot.id, { composition_prompt: fields.composition_prompt ?? "" });
+                        const r = await api.composeShotFrame(shot.id, { target: "start" });
+                        return { job_id: r.job_id };
+                      },
+                      reload,
+                      setError,
+                      shot.id,
+                    )
+                  }
+                >
+                  起点を作り直す
+                </button>
+                {shot.has_custom_start_frame && (
+                  <button
+                    className="vs-btn ghost"
+                    disabled={busy}
+                    onClick={() => void (async () => {
+                      try {
+                        await api.clearShotFrame(shot.id, "start");
+                        await reload();
+                      } catch (e) {
+                        setError(e instanceof Error ? e.message : String(e));
+                      }
+                    })()}
+                  >
+                    外して続きに戻す
+                  </button>
+                )}
+                {audio && (
+                  <button
+                    className="vs-btn ghost"
+                    disabled={
+                      busy || shot.land_on_next_scene || !(fields.composition_prompt ?? "").trim()
+                    }
+                    onClick={() =>
+                      void runner.run(
+                        async () => {
+                          const r = await api.composeShotFrame(shot.id, {
+                            target: "end",
+                            composition_prompt: fields.composition_prompt ?? "",
+                          });
+                          return { job_id: r.job_id };
+                        },
+                        reload,
+                        setError,
+                        shot.id,
+                      )
+                    }
+                  >
+                    {shot.has_custom_end_frame ? "着地の絵を作り直す" : "着地の絵にする"}
+                  </button>
+                )}
+              </div>
+              {shot.has_custom_end_frame && audio && (
+                <div className="vs-row">
+                  <span className="vs-muted">終わりの構図を固定しています。</span>
+                  <button
+                    className="vs-btn ghost"
+                    disabled={busy}
+                    onClick={() => void (async () => {
+                      try {
+                        await api.clearShotFrame(shot.id, "end");
+                        await reload();
+                      } catch (e) {
+                        setError(e instanceof Error ? e.message : String(e));
+                      }
+                    })()}
+                  >
+                    着地の絵を外す
+                  </button>
+                </div>
+              )}
+            </div>
+
+            {/* --- 次のシーンへの着地: 着地を固定できる作り方（音声付き）のときだけ出す --- */}
+            {audio && (
+              <div className="vs-field">
+                <label>次のシーンへの着地</label>
+                <label style={{ cursor: "pointer", display: "block" }}>
+                  <input
+                    type="checkbox"
+                    checked={shot.land_on_next_scene}
+                    // 外すのはいつでもできる。指定できるのは、着地の絵が1つに決まるときだけ。
+                    disabled={
+                      busy ||
+                      (!shot.land_on_next_scene && (!shot.is_last_in_scene || shot.has_custom_end_frame))
+                    }
+                    onChange={(e) => save({ land_on_next_scene: e.target.checked })}
+                  />{" "}
+                  次のシーンの静止画を着地の絵にする
+                </label>
+                <div className="vs-muted">
+                  このカットの動画を、次のシーンの静止画で終わるように作ります。次のシーンはその静止画から始まります。指定できるのは、シーンの最後のカットです。
+                </div>
+                {!shot.land_on_next_scene && shot.is_last_in_scene && shot.has_custom_end_frame && (
+                  <div className="vs-muted">
+                    構図を変えて作った着地の絵があるあいだは指定できません。先に「着地の絵を外す」を押してください。
+                  </div>
+                )}
+                {shot.land_on_next_scene && shot.end_frame_blocked_reason && (
+                  <div className="vs-warn vs-block-reason">{shot.end_frame_blocked_reason}</div>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+        {showExtra("prompt") && (
+          <div className="vs-extra-panel">
+            <ShotPromptPanel
+              shot={shot}
+              prompt={prompt}
+              drafts={drafts}
+              setDrafts={setDrafts}
+              busy={busy}
+              onPrepare={preparePrompt}
+              onSetEditMode={setEditMode}
+              onSaveDrafts={saveDrafts}
+            />
+          </div>
+        )}
+        {showExtra("note") && (
+          <div className="vs-extra-panel">
+            <div className="vs-field">
+              <label>コメント</label>
+              <textarea
+                className="vs-textarea"
+                value={fields.note ?? ""}
+                placeholder="例: あとで撮り直す"
+                onChange={(e) => setFields({ ...fields, note: e.target.value })}
+                onBlur={() => save({ note: fields.note ?? "" })}
+              />
+              <div className="vs-muted">
+                自分用の覚え書きです。カットの一覧にそのまま出ます。生成の内容には影響しません。
+              </div>
+            </div>
+          </div>
+        )}
+        {showExtra("engine") && (
+          <div className="vs-extra-panel">
+            <ShotEngineOverride
+              shot={shot}
+              disabled={busy || locked}
+              onChange={(value) => save({ video_engine: value })}
+            />
+          </div>
+        )}
         {/* 作る・作り直すは設定の一番下に置く。指示を確かめてから押す流れにするため
             （出来上がったカットでは畳まれているので、開かないと押せない）。 */}
         <button
@@ -997,9 +1045,9 @@ function engineLabel(engine: api.VideoEngine): string {
 }
 
 /**
- * このカットだけ作り方を変える口。
+ * このカットだけ作り方を変える欄。
  *
- * 1つの作品の中で作り方を変えることはまれなので、普段は畳んでおく。変えたカットでは開いておく。
+ * 1つの作品の中で作り方を変えることはまれなので、普段は出さない（小さなボタンから開く）。
  */
 function ShotEngineOverride({
   shot,
@@ -1011,8 +1059,8 @@ function ShotEngineOverride({
   onChange: (value: api.VideoEngine | "") => void;
 }) {
   return (
-    <details className="vs-collapse vs-shot-engine" open={Boolean(shot.video_engine)}>
-      <summary>このカットだけ作り方を変える</summary>
+    <div className="vs-field vs-shot-engine">
+      <label>このカットだけ作り方を変える</label>
       <select
         className="vs-select"
         disabled={disabled}
@@ -1031,9 +1079,12 @@ function ShotEngineOverride({
           Wan 2.2 のカットは音声を作りません。1本に書き出すと、このカットの間は無音になります。
         </div>
       )}
-    </details>
+    </div>
   );
 }
+
+/** カットの設定のうち、たまにしか使わない指定。 */
+type ShotExtra = "frames" | "beats" | "prompt" | "note" | "engine";
 
 /**
  * カットの長さの欄。打っている途中の値では保存せず、欄を離れたときに範囲内なら保存する。
