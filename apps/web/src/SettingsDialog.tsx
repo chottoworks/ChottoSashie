@@ -3,6 +3,7 @@ import * as api from "./api";
 import { HardwarePanel } from "./HardwarePanel";
 import { LocationSettings } from "./LocationSettings";
 import { useRememberedSetting } from "./preferences";
+import { SectionHead } from "./SectionHead";
 
 const jobStateLabels: Record<string, string> = {
   queued: "待機中",
@@ -78,10 +79,11 @@ export function SettingsDialog({
         aria-labelledby="vs-settings-title"
         onMouseDown={(event) => event.stopPropagation()}
       >
-        <div className="vs-step-head">
-          <h2 id="vs-settings-title">設定の確認・変更</h2>
-          <button className="vs-btn ghost" onClick={onClose}>閉じる</button>
-        </div>
+        <SectionHead
+          titleId="vs-settings-title"
+          title="設定の確認・変更"
+          actions={<button className="vs-btn ghost" onClick={onClose}>閉じる</button>}
+        />
         {error && <div className="vs-error">{error}</div>}
 
         <dl className="vs-settings-list">

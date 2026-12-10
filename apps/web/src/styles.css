@@ -1,6 +1,92 @@
 :root {
-  color: #252521;
-  background: #f2eee6;
+  /* 色。値を変えるときはここだけを直す。 */
+  --color-ink: #252521; /* 本文の文字 */
+  --color-ink-strong: #202925; /* 最も濃い文字 */
+  --color-ink-soft: #4a463f; /* やや薄い文字 */
+  --color-muted: #5c574f; /* 補足の文字 */
+  --color-muted-soft: #6a655d; /* 欄の名前・説明の文字 */
+  --color-bg: #f2eee6; /* 画面の地 */
+  --color-surface: #fffdf8; /* カードの地 */
+  --color-surface-soft: #fbf8f2; /* 控えめな面（タブ・小手順） */
+  --color-surface-sunken: #f6f2ea; /* 画像の枠・押せる面の地 */
+  --color-image-bg: #efe9df; /* 画像の読み込み前の地 */
+  --color-track: #e7e0d3; /* 進み具合の溝・区切り線 */
+  --color-border: #ddd5c7; /* 標準の枠線 */
+  --color-border-soft: #e2dacd; /* 薄い枠線 */
+  --color-border-card: #ded7c9; /* 画像カードの枠線 */
+  --color-primary: #2e3934; /* 主ボタン・選択中のタブ */
+  --color-on-primary: #fbf6ec; /* 主ボタン上の文字 */
+  --color-accent: #bd5c41; /* 次にやること・選択中の強調 */
+  --color-focus: #d16a4b; /* キーボード操作時の枠 */
+  --color-danger: #9b4f3d; /* 削除・エラー */
+  --color-ok: #3f6b46; /* 完了・問題なし */
+  --color-model: #2b6cb0; /* モデル名の札・選択中の人物候補 */
+  --color-selected-quiet: #8a7f6b; /* 作品一覧の選択中 */
+  --color-checker: #e3ddd1; /* 透過部分の市松模様 */
+  --color-dark-text: #f3ece1; /* 暗い面（拡大表示）の文字 */
+  --color-dark-muted: #b7ada0; /* 暗い面の補足文字 */
+  --color-dark-border: #8b8175; /* 暗い面の枠線 */
+  --color-sidebar-text: #e8e1d4; /* サイドバーの文字 */
+  --color-sidebar-muted: #8b8878; /* サイドバーの補足文字 */
+  --color-white: #ffffff; /* 入力欄の地 */
+  --color-border-strong: #cfc6b8; /* はっきりした枠線（タブ・入力欄・札） */
+  --color-ok-mark: #5d8a67; /* 完了の印・進み具合の帯 */
+  --color-ok-muted: #4d6755; /* 落ち着いた緑の文字 */
+  --color-ok-bg: #e4efe5; /* 完了の地 */
+  --color-ok-bg-soft: #f3f7f2; /* ごく薄い緑の地 */
+  --color-ok-border: #b9d4bd; /* 完了の枠線 */
+  --color-ok-border-soft: #cfdccf; /* 薄い緑の枠線 */
+  --color-ok-line: #9db1a1; /* お知らせの左線 */
+  --color-warn: #8b5a22; /* 注意の文字 */
+  --color-warn-bg: #f8eedf; /* 注意の地 */
+  --color-warn-border: #e3c9a6; /* 注意の枠線 */
+  --color-warn-line: #c9a06a; /* 注意のお知らせの左線 */
+  --color-error: #9b3d2c; /* エラーの文字 */
+  --color-danger-strong: #a44b34; /* 削除を確定するボタン */
+  --color-danger-strong-hover: #8d3f2b; /* 削除ボタンに乗せたとき */
+  --color-error-bg: #f6e6df; /* エラーの地 */
+  --color-error-border: #e2b8a8; /* エラーの枠線 */
+  --color-error-line: #c9a094; /* はっきりした赤みの枠線 */
+  --color-ok-faint: #7d8a81; /* 薄い緑みの文字 */
+  --color-faint: #7d766c; /* 控えめな文字（使えないボタン・項目名） */
+  --color-faint-soft: #a49d93; /* さらに控えめな文字 */
+  --color-border-hover: #b3a894; /* 乗せたとき・開いたときの枠線 */
+  --color-media-bg: #14100d; /* 拡大表示の画像の地 */
+  --color-sidebar-bg: #202925; /* サイドバーの地 */
+  --color-sidebar-panel: #262f2b; /* サイドバーの中の囲み */
+  --color-sidebar-border: #5c6660; /* サイドバーの枠線 */
+  --color-sidebar-border-faint: #414a45; /* サイドバーの薄い枠線 */
+  --color-sidebar-brand: #d8cdb8; /* サイドバーの題字 */
+  --color-sidebar-ok: #a8c9ae; /* サイドバーの接続中 */
+  --color-sidebar-text-soft: #cfc7b8; /* サイドバーのやや控えめな文字 */
+  --color-sidebar-error: #e0a292; /* サイドバーの未接続 */
+  /* 余白の段階。値の名前は今の大きさ（px）。まとめ直すときはここの値を変える。 */
+  --space-4: 4px;
+  --space-6: 6px;
+  --space-8: 8px;
+  --space-10: 10px;
+  --space-12: 12px;
+  --space-14: 14px;
+  --space-16: 16px;
+  --space-18: 18px;
+  --space-20: 20px;
+  --space-24: 24px;
+
+  /* 角丸 */
+  --radius-sm: 6px; /* ボタン・入力欄 */
+  --radius-md: 8px; /* 一覧の項目・画像カード */
+  --radius-lg: 10px; /* カード */
+  --radius-pill: 999px; /* 札 */
+
+  /* 文字の大きさ */
+  --font-size-xs: 11px;
+  --font-size-sm: 12px;
+  --font-size-md: 13px;
+  --font-size-lg: 14px;
+  --font-size-h2: 20px; /* 画面・カードの見出し */
+
+  color: var(--color-ink);
+  background: var(--color-bg);
   font-family: "Yu Gothic UI", "Meiryo UI", sans-serif;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
@@ -10,174 +96,176 @@
 html { scroll-behavior: smooth; }
 body { margin: 0; min-width: 0; min-height: 100vh; }
 button, input, textarea, select { font: inherit; }
-button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible, a:focus-visible { outline: 3px solid #d16a4b; outline-offset: 3px; }
+button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible, a:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 3px; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
 }
 /* --- ちょっと挿絵の固有レイアウト --- */
 .vs-shell { max-width: 1080px; margin: 0 auto; padding: 28px 24px 64px; }
-.vs-head { display: flex; align-items: baseline; justify-content: space-between; border-bottom: 1px solid #d2cabd; padding-bottom: 16px; margin-bottom: 22px; flex-wrap: wrap; gap: 12px; }
+.vs-head { display: flex; align-items: baseline; justify-content: space-between; border-bottom: 1px solid var(--color-border-strong); padding-bottom: 16px; margin-bottom: 22px; flex-wrap: wrap; gap: var(--space-12); }
 .vs-head h1 { font-size: 26px; margin: 0; }
-.vs-tagline { margin: 6px 0 0; color: #6a655d; font-size: 13px; }
-.vs-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 24px; }
-.vs-tab { padding: 8px 15px; border: 1px solid #cfc6b8; background: #fbf8f2; color: #4a463f; cursor: pointer; border-radius: 6px; font-size: 13px; }
-.vs-tab.active { background: #2e3934; color: #fbf6ec; border-color: #2e3934; }
+.vs-tagline { margin: 6px 0 0; color: var(--color-muted-soft); font-size: var(--font-size-md); }
+.vs-tabs { display: flex; gap: var(--space-6); flex-wrap: wrap; margin-bottom: var(--space-24); }
+.vs-tab { padding: 8px 15px; border: 1px solid var(--color-border-strong); background: var(--color-surface-soft); color: var(--color-ink-soft); cursor: pointer; border-radius: var(--radius-sm); font-size: var(--font-size-md); }
+.vs-tab.active { background: var(--color-primary); color: var(--color-on-primary); border-color: var(--color-primary); }
 /* 素材作成のタブ。下へ送っても見えるよう、画面の上に留める（背景を塗って下の内容を隠す）。 */
-.vs-sticky-tabs { position: sticky; top: 0; z-index: 20; margin: 0 0 16px; padding: 10px 0; background: #f2eee6; border-bottom: 1px solid #d2cabd; }
+.vs-sticky-tabs { position: sticky; top: 0; z-index: 20; margin: 0 0 16px; padding: 10px 0; background: var(--color-bg); border-bottom: 1px solid var(--color-border-strong); }
 /* 画面を移ったときの送り先。上に留めたタブの下へ来るよう、その分だけ空ける。 */
 .vs-character-screen, .vs-character-list, .vs-asset-screen { scroll-margin-top: 64px; }
-.vs-card { border: 1px solid #d8d0c2; background: #fffdf8; border-radius: 10px; padding: 18px 20px; margin-bottom: 16px; }
-.vs-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
-.vs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px; }
-.vs-field { display: grid; gap: 5px; margin-bottom: 12px; }
-.vs-field label { font-size: 12px; color: #6a655d; letter-spacing: .02em; }
+.vs-card { border: 1px solid var(--color-border); background: var(--color-surface); border-radius: var(--radius-lg); padding: 18px 20px; margin-bottom: var(--space-16); }
+.vs-row { display: flex; gap: var(--space-10); flex-wrap: wrap; align-items: center; }
+.vs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: var(--space-14); }
+.vs-field { display: grid; gap: 5px; margin-bottom: var(--space-12); }
+.vs-field label { font-size: var(--font-size-sm); color: var(--color-muted-soft); letter-spacing: .02em; }
 /* 欄の名前と、その欄だけに効く小さな操作（「元に戻す」など）を1行に並べる。 */
-.vs-field-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.vs-field-head .vs-field-revert { padding: 3px 8px; font-size: 11px; }
-.vs-input, .vs-textarea, .vs-select { padding: 9px 11px; border: 1px solid #c8bfb0; border-radius: 6px; background: #fff; width: 100%; }
+.vs-field-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-8); }
+.vs-field-head .vs-field-revert { padding: 3px 8px; font-size: var(--font-size-xs); }
+.vs-input, .vs-textarea, .vs-select { padding: 9px 11px; border: 1px solid var(--color-border-strong); border-radius: var(--radius-sm); background: var(--color-white); width: 100%; }
 .vs-textarea { min-height: 64px; resize: vertical; }
-.vs-btn { padding: 9px 16px; border: 1px solid #2e3934; background: #2e3934; color: #fbf6ec; border-radius: 6px; cursor: pointer; font-size: 13px; }
-.vs-btn.ghost { background: transparent; color: #2e3934; }
+.vs-btn { padding: 9px 16px; border: 1px solid var(--color-primary); background: var(--color-primary); color: var(--color-on-primary); border-radius: var(--radius-sm); cursor: pointer; font-size: var(--font-size-md); }
+.vs-btn.ghost { background: transparent; color: var(--color-primary); }
 /* 使えないボタンは薄い灰色で「押せない」ことをはっきり見せる。 */
-.vs-btn:disabled { background: #cdc7bc; border-color: #cdc7bc; color: #7d786f; opacity: 1; cursor: not-allowed; }
-.vs-btn.ghost:disabled { background: transparent; border-color: #d8d1c4; color: #a49d93; }
+.vs-btn:disabled { background: var(--color-border-strong); border-color: var(--color-border-strong); color: var(--color-faint); opacity: 1; cursor: not-allowed; }
+.vs-btn.ghost:disabled { background: transparent; border-color: var(--color-border); color: var(--color-faint-soft); }
 /* 押してある状態の切り替え（「既定」など）。押せないのは選び済みだからで、使えないのではない。 */
-.vs-btn[aria-pressed="true"]:disabled { background: #2e3934; border-color: #2e3934; color: #fbf6ec; cursor: default; }
-.vs-btn.danger { border-color: #9b4f3d; background: transparent; color: #9b4f3d; }
-.vs-thumb { width: 100%; aspect-ratio: 16/10; object-fit: cover; border-radius: 7px; border: 1px solid #ddd5c7; background: #efe9df; }
+.vs-btn[aria-pressed="true"]:disabled { background: var(--color-primary); border-color: var(--color-primary); color: var(--color-on-primary); cursor: default; }
+.vs-btn.danger { border-color: var(--color-danger); background: transparent; color: var(--color-danger); }
+.vs-thumb { width: 100%; aspect-ratio: 16/10; object-fit: cover; border-radius: var(--radius-sm); border: 1px solid var(--color-border); background: var(--color-image-bg); }
 /* 人物の一覧に出す代表写真。正方形の枠に写真の全体を収め、縦横の比が合わない分は余白にする。
    切り詰めたいときは利用者が範囲を決める（決めた範囲だけが画像として届く）。 */
 .vs-thumb.face { aspect-ratio: 1/1; object-fit: contain; }
-.vs-muted { color: #837d73; font-size: 12px; }
-.vs-error { color: #9b3d2c; background: #f6e6df; border: 1px solid #e2b8a8; padding: 9px 12px; border-radius: 7px; margin-bottom: 14px; font-size: 13px; }
-.vs-ok { color: #3f6b46; font-size: 12px; }
-.vs-warn { color: #9b6a2c; font-size: 12px; }
-.vs-pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 11px; border: 1px solid #cbc2b3; color: #5c574f; }
-.vs-pill.model { border-color: #2b6cb0; color: #2b6cb0; }
-.vs-progress { height: 8px; background: #e7e0d3; border-radius: 999px; overflow: hidden; margin-top: 8px; }
-.vs-progress > div { height: 100%; background: #5d8a67; }
-.vs-list-item { border: 1px solid #ddd5c7; border-radius: 8px; padding: 12px 14px; background: #fffdf8; }
+.vs-muted { color: var(--color-faint); font-size: var(--font-size-sm); }
+.vs-error { color: var(--color-error); background: var(--color-error-bg); border: 1px solid var(--color-error-border); padding: 9px 12px; border-radius: var(--radius-sm); margin-bottom: var(--space-14); font-size: var(--font-size-md); }
+.vs-ok { color: var(--color-ok); font-size: var(--font-size-sm); }
+.vs-warn { color: var(--color-warn); font-size: var(--font-size-sm); }
+.vs-pill { display: inline-block; padding: 2px 9px; border-radius: var(--radius-pill); font-size: var(--font-size-xs); border: 1px solid var(--color-border-strong); color: var(--color-muted); }
+.vs-pill.model { border-color: var(--color-model); color: var(--color-model); }
+.vs-progress { height: 8px; background: var(--color-track); border-radius: var(--radius-pill); overflow: hidden; margin-top: var(--space-8); }
+.vs-progress > div { height: 100%; background: var(--color-ok-mark); }
+.vs-list-item { border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: 12px 14px; background: var(--color-surface); }
 
 /* --- セットアップ画面（段階表示・トグル・不足への対処） --- */
-.vs-step-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
-.vs-step-head h2 { margin: 0; font-size: 19px; }
-.vs-step-no { display: inline-block; margin-right: 10px; color: #c45c3e; font: 700 11px Georgia, serif; letter-spacing: .14em; vertical-align: 2px; }
-.vs-status { display: inline-block; padding: 3px 11px; border: 1px solid transparent; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; }
-.vs-status.ok { border-color: #b9d4bd; background: #e4efe5; color: #3f6b46; }
-.vs-status.warn { border-color: #e3c9a6; background: #f8eedf; color: #8b5a22; }
-.vs-status.idle { border-color: #d9d1c3; background: #eee9df; color: #77716a; }
+/* 画面・カードの見出し（SectionHead）。見出しの大きさはどの画面でもここで決める。 */
+.vs-section-head { display: flex; align-items: center; gap: var(--space-12); flex-wrap: wrap; margin-bottom: var(--space-10); }
+.vs-section-head h2 { margin: 0; font-size: var(--font-size-h2); }
+.vs-section-head-actions { display: flex; align-items: center; gap: var(--space-8); flex-wrap: wrap; margin-left: auto; }
+.vs-step-no { display: inline-block; margin-right: var(--space-10); color: var(--color-accent); font: 700 11px Georgia, serif; letter-spacing: .14em; vertical-align: 2px; }
+.vs-status { display: inline-block; padding: 3px 11px; border: 1px solid transparent; border-radius: var(--radius-pill); font-size: var(--font-size-xs); font-weight: 700; white-space: nowrap; }
+.vs-status.ok { border-color: var(--color-ok-border); background: var(--color-ok-bg); color: var(--color-ok); }
+.vs-status.warn { border-color: var(--color-warn-border); background: var(--color-warn-bg); color: var(--color-warn); }
+.vs-status.idle { border-color: var(--color-border); background: var(--color-image-bg); color: var(--color-faint); }
 
 
-.vs-shared-summary { display: grid; gap: 5px; margin-top: 13px; border-radius: 8px; background: #f3f6f2; padding: 12px 14px; font-size: 12px; color: #4e5a52; }
-.vs-shared-summary b { display: inline-block; min-width: 88px; color: #7d8a81; font-weight: 700; }
-.vs-note { margin-top: 12px; border-left: 3px solid #9db1a1; border-radius: 0 7px 7px 0; background: #f1f6f1; padding: 10px 13px; color: #46604f; font-size: 12px; line-height: 1.7; }
-.vs-note.warn { border-left-color: #c9a06a; background: #faf3e8; color: #7c5f34; }
+.vs-shared-summary { display: grid; gap: 5px; margin-top: 13px; border-radius: var(--radius-md); background: var(--color-ok-bg-soft); padding: 12px 14px; font-size: var(--font-size-sm); color: var(--color-ok-muted); }
+.vs-shared-summary b { display: inline-block; min-width: 88px; color: var(--color-ok-faint); font-weight: 700; }
+.vs-note { margin-top: var(--space-12); border-left: 3px solid var(--color-ok-line); border-radius: 0 7px 7px 0; background: var(--color-ok-bg-soft); padding: 10px 13px; color: var(--color-ok-muted); font-size: var(--font-size-sm); line-height: 1.7; }
+.vs-note.warn { border-left-color: var(--color-warn-line); background: var(--color-warn-bg); color: var(--color-warn); }
 .vs-note strong { display: block; }
 
-.vs-collapse { margin-top: 12px; border: 1px solid #e2dacd; border-radius: 8px; background: #fffdf8; padding: 10px 13px; }
-.vs-collapse > summary { cursor: pointer; color: #5c574f; font-size: 12px; font-weight: 700; }
-.vs-collapse[open] > summary { margin-bottom: 8px; }
+.vs-collapse { margin-top: var(--space-12); border: 1px solid var(--color-border-soft); border-radius: var(--radius-md); background: var(--color-surface); padding: 10px 13px; }
+.vs-collapse > summary { cursor: pointer; color: var(--color-muted); font-size: var(--font-size-sm); font-weight: 700; }
+.vs-collapse[open] > summary { margin-bottom: var(--space-8); }
 
-.vs-capabilities, .vs-substeps { display: grid; gap: 10px; margin-top: 14px; }
-.vs-substep { border: 1px solid #ddd5c7; border-radius: 8px; background: #fbf8f2; }
-.vs-substep.done { border-color: #cfdccf; background: #f5f8f3; }
-.vs-substep > summary { display: flex; align-items: center; gap: 10px; padding: 11px 13px; cursor: pointer; list-style: none; }
+.vs-capabilities, .vs-substeps { display: grid; gap: var(--space-10); margin-top: var(--space-14); }
+.vs-substep { border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface-soft); }
+.vs-substep.done { border-color: var(--color-ok-border-soft); background: var(--color-ok-bg-soft); }
+.vs-substep > summary { display: flex; align-items: center; gap: var(--space-10); padding: 11px 13px; cursor: pointer; list-style: none; }
 .vs-substep > summary::-webkit-details-marker { display: none; }
-.vs-substep > summary strong { flex: 1; font-size: 13px; }
-.vs-substep-index { flex: none; display: grid; place-items: center; width: 21px; height: 21px; border-radius: 50%; background: #e3dbcd; color: #6d675e; font-size: 11px; font-weight: 700; }
-.vs-substep.done .vs-substep-index { background: #cfe0d1; color: #3f6b46; }
+.vs-substep > summary strong { flex: 1; font-size: var(--font-size-md); }
+.vs-substep-index { flex: none; display: grid; place-items: center; width: 21px; height: 21px; border-radius: 50%; background: var(--color-border-soft); color: var(--color-muted-soft); font-size: var(--font-size-xs); font-weight: 700; }
+.vs-substep.done .vs-substep-index { background: var(--color-ok-border-soft); color: var(--color-ok); }
 .vs-substep-body { padding: 0 14px 14px 44px; }
 .vs-substep-body > p:first-child { margin-top: 0; }
 
-.vs-remedy { margin-top: 16px; border-top: 1px dashed #ddd5c7; padding-top: 14px; }
-.vs-remedy-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
-.vs-remedy-head strong { font-size: 14px; }
-.vs-lack { margin-top: 10px; }
-.vs-lack strong { display: block; color: #8b5a22; font-size: 12px; }
-.vs-model-list { display: grid; gap: 5px; margin-top: 8px; }
-.vs-model-row { display: flex; justify-content: space-between; gap: 14px; border-bottom: 1px dashed #e5ddd0; padding-bottom: 5px; color: #565048; font-size: 12px; }
-.vs-model-row.done { color: #4d6755; }
-.vs-model-row b { flex: none; color: #857f75; font-weight: 400; }
+.vs-remedy { margin-top: var(--space-16); border-top: 1px dashed var(--color-border); padding-top: 14px; }
+.vs-remedy-head { display: flex; align-items: baseline; gap: var(--space-10); flex-wrap: wrap; }
+.vs-remedy-head strong { font-size: var(--font-size-lg); }
+.vs-lack { margin-top: var(--space-10); }
+.vs-lack strong { display: block; color: var(--color-warn); font-size: var(--font-size-sm); }
+.vs-model-list { display: grid; gap: 5px; margin-top: var(--space-8); }
+.vs-model-row { display: flex; justify-content: space-between; gap: var(--space-14); border-bottom: 1px dashed var(--color-checker); padding-bottom: 5px; color: var(--color-muted); font-size: var(--font-size-sm); }
+.vs-model-row.done { color: var(--color-ok-muted); }
+.vs-model-row b { flex: none; color: var(--color-dark-border); font-weight: 400; }
 
-.vs-banner { display: grid; gap: 3px; margin-top: 12px; border: 1px solid transparent; border-radius: 8px; padding: 11px 14px; font-size: 12px; }
-.vs-banner.ok { border-color: #b6d0ba; background: #e8f1e8; color: #33603d; }
-.vs-banner.warn { border-color: #e2c9a4; background: #f9f0e2; color: #7f5722; }
-.vs-banner strong { font-size: 14px; }
+.vs-banner { display: grid; gap: 3px; margin-top: var(--space-12); border: 1px solid transparent; border-radius: var(--radius-md); padding: 11px 14px; font-size: var(--font-size-sm); }
+.vs-banner.ok { border-color: var(--color-ok-border); background: var(--color-ok-bg); color: var(--color-ok); }
+.vs-banner.warn { border-color: var(--color-warn-border); background: var(--color-warn-bg); color: var(--color-warn); }
+.vs-banner strong { font-size: var(--font-size-lg); }
 
-.vs-note.info { border-left-color: #b3b0a6; background: #f4f1ea; color: #6a655d; }
+.vs-note.info { border-left-color: var(--color-border-hover); background: var(--color-surface-sunken); color: var(--color-muted-soft); }
 
 /* 代表写真の選び直し。候補を小さく並べ、いま選んでいるものに枠を付ける。 */
-.vs-portrait-options { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-.vs-portrait-option { display: grid; gap: 4px; justify-items: center; width: 82px; padding: 4px; border: 1px solid #ddd5c7; border-radius: 8px; background: #fffdf8; cursor: pointer; font: inherit; color: #5c574f; }
+.vs-portrait-options { display: flex; flex-wrap: wrap; gap: var(--space-8); margin-top: var(--space-8); }
+.vs-portrait-option { display: grid; gap: var(--space-4); justify-items: center; width: 82px; padding: 4px; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface); cursor: pointer; font: inherit; color: var(--color-muted); }
 .vs-portrait-option:disabled { opacity: 0.6; cursor: default; }
-.vs-portrait-option.selected { border-color: #2b6cb0; box-shadow: 0 0 0 1px #2b6cb0 inset; }
-.vs-portrait-option img { width: 100%; aspect-ratio: 1/1; object-fit: contain; border-radius: 5px; background: #efe9df; }
-.vs-portrait-option span { font-size: 11px; line-height: 1.3; text-align: center; overflow-wrap: anywhere; }
+.vs-portrait-option.selected { border-color: var(--color-model); box-shadow: 0 0 0 1px var(--color-model) inset; }
+.vs-portrait-option img { width: 100%; aspect-ratio: 1/1; object-fit: contain; border-radius: var(--radius-sm); background: var(--color-image-bg); }
+.vs-portrait-option span { font-size: var(--font-size-xs); line-height: 1.3; text-align: center; overflow-wrap: anywhere; }
 
 /* 代表写真の、一覧での見え方とトリミング。トリミング中は左に写真の全体と枠、右に一覧の枠での見え方。 */
-.vs-portrait-trim { display: grid; gap: 6px; justify-items: start; margin-top: 14px; border-top: 1px dashed #ddd5c7; padding-top: 12px; }
+.vs-portrait-trim { display: grid; gap: var(--space-6); justify-items: start; margin-top: var(--space-14); border-top: 1px dashed var(--color-border); padding-top: 12px; }
 .vs-portrait-trim > .vs-cropper, .vs-portrait-trim > .vs-row { justify-self: stretch; }
 .vs-portrait-preview { width: 150px; transition: opacity .15s; }
 .vs-portrait-preview.busy { opacity: .5; }
 /* 画面に入れるとき、下に付いてくる「閉じる」の帯に隠れない所まで動かす。 */
-.vs-cropper { margin-top: 8px; scroll-margin: 16px 0 88px; }
+.vs-cropper { margin-top: var(--space-8); scroll-margin: 16px 0 88px; }
 /* 操作の列はいつも写真の横に置き、横長の写真は縮めて収める（下へ回すと画面の外へ出る）。
    狭い画面でだけ下へ回す。 */
-.vs-cropper-body { display: flex; gap: 14px; align-items: flex-start; }
+.vs-cropper-body { display: flex; gap: var(--space-14); align-items: flex-start; }
 @media (max-width: 640px) { .vs-cropper-body { flex-wrap: wrap; } }
 /* 枠の外を暗くする影が画面全体へ広がらないよう、写真の外は切る。 */
-.vs-cropper-stage { position: relative; display: inline-block; flex: 0 1 auto; min-width: 0; max-width: 100%; overflow: hidden; line-height: 0; user-select: none; touch-action: none; background: #efe9df; }
+.vs-cropper-stage { position: relative; display: inline-block; flex: 0 1 auto; min-width: 0; max-width: 100%; overflow: hidden; line-height: 0; user-select: none; touch-action: none; background: var(--color-image-bg); }
 /* 写真と横の操作が1画面に収まるよう、高さは画面に合わせて抑える。 */
 .vs-cropper-stage img { display: block; max-width: 100%; max-height: min(380px, 60vh); }
 /* 枠の外を暗くして、どこが一覧に出るかを見せる。 */
-.vs-cropper-frame { position: absolute; box-sizing: border-box; border: 2px solid #fffdf8; outline: 1px solid #2e3934; box-shadow: 0 0 0 9999px rgba(30, 28, 25, 0.45); cursor: move; }
-.vs-cropper-handle { position: absolute; width: 14px; height: 14px; border: 2px solid #2e3934; border-radius: 3px; background: #fffdf8; }
+.vs-cropper-frame { position: absolute; box-sizing: border-box; border: 2px solid var(--color-surface); outline: 1px solid var(--color-primary); box-shadow: 0 0 0 9999px rgba(30, 28, 25, 0.45); cursor: move; }
+.vs-cropper-handle { position: absolute; width: 14px; height: 14px; border: 2px solid var(--color-primary); border-radius: 3px; background: var(--color-surface); }
 /* 四隅のつまみは枠の内側に置く（写真の端に寄せても切れない）。 */
 .vs-cropper-handle.nw { left: -2px; top: -2px; cursor: nwse-resize; }
 .vs-cropper-handle.ne { right: -2px; top: -2px; cursor: nesw-resize; }
 .vs-cropper-handle.sw { left: -2px; bottom: -2px; cursor: nesw-resize; }
 .vs-cropper-handle.se { right: -2px; bottom: -2px; cursor: nwse-resize; }
-.vs-cropper-side { display: grid; flex: none; gap: 8px; justify-items: start; width: 220px; }
+.vs-cropper-side { display: grid; flex: none; gap: var(--space-8); justify-items: start; width: 220px; }
 .vs-cropper-side > p { margin: 0; }
-.vs-cropper-actions { margin-top: 4px; }
-.vs-crop-preview { display: grid; place-items: center; width: 150px; aspect-ratio: 1/1; overflow: hidden; border: 1px solid #ddd5c7; border-radius: 7px; background: #efe9df; }
+.vs-cropper-actions { margin-top: var(--space-4); }
+.vs-crop-preview { display: grid; place-items: center; width: 150px; aspect-ratio: 1/1; overflow: hidden; border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-image-bg); }
 .vs-crop-preview-window { position: relative; overflow: hidden; max-width: 100%; max-height: 100%; }
 .vs-crop-preview-window img { position: absolute; max-width: none; }
-.vs-cropper-square { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; cursor: pointer; }
+.vs-cropper-square { display: inline-flex; align-items: center; gap: var(--space-6); font-size: var(--font-size-sm); cursor: pointer; }
 
-.vs-check { display: grid; gap: 6px; margin: 12px 0 0; padding: 0; }
+.vs-check { display: grid; gap: var(--space-6); margin: 12px 0 0; padding: 0; }
 /* 承知したうえで進めることを確かめる欄（動作要件を満たさないときの取得など）。 */
 .vs-accept { display: flex; align-items: flex-start; gap: 7px; margin-top: 9px; font-weight: 700; cursor: pointer; }
 /* 利用条件の要点。原文へのリンクを必ず添える。 */
 .vs-license-points { margin: 6px 0; padding-left: 18px; }
 .vs-license-points li { margin: 3px 0; }
 .vs-accept input { cursor: pointer; }
-.vs-check li { list-style: none; color: #857f75; font-size: 12px; }
-.vs-check li.done { color: #3f6b46; font-weight: 700; }
-.vs-btn.link { border: 0; background: transparent; color: #7a6a5f; padding: 8px 2px 0; font-size: 12px; text-decoration: underline; cursor: pointer; }
+.vs-check li { list-style: none; color: var(--color-dark-border); font-size: var(--font-size-sm); }
+.vs-check li.done { color: var(--color-ok); font-weight: 700; }
+.vs-btn.link { border: 0; background: transparent; color: var(--color-faint); padding: 8px 2px 0; font-size: var(--font-size-sm); text-decoration: underline; cursor: pointer; }
 
 /* --- 人物モデルの作成 --- */
-.vs-profile-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 0 14px; }
-.vs-profile-grid .vs-field label { font-size: 11px; }
-.vs-candidate-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-top: 14px; }
-.vs-candidate { display: grid; gap: 6px; border: 1px solid #ddd5c7; border-radius: 8px; padding: 8px; background: #fffdf8; }
-.vs-candidate.selected { border-color: #bd5c41; box-shadow: 0 0 0 1px #bd5c41 inset; }
-.vs-candidate img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 6px; background: #efe9df; }
-.vs-candidate-placeholder { display: grid; place-items: center; aspect-ratio: 3 / 4; border-radius: 6px; background: #efe9df; color: #837d73; font-size: 12px; }
-.vs-candidate .vs-btn { width: 100%; font-size: 12px; padding: 7px 8px; }
-.vs-candidate .vs-row { gap: 6px; flex-wrap: nowrap; }
-.vs-candidate .vs-muted { overflow: hidden; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+.vs-profile-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 0 var(--space-14); }
+.vs-profile-grid .vs-field label { font-size: var(--font-size-xs); }
+.vs-candidate-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--space-10); margin-top: var(--space-14); }
+.vs-candidate { display: grid; gap: var(--space-6); border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: 8px; background: var(--color-surface); }
+.vs-candidate.selected { border-color: var(--color-accent); box-shadow: 0 0 0 1px var(--color-accent) inset; }
+.vs-candidate img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: var(--radius-sm); background: var(--color-image-bg); }
+.vs-candidate-placeholder { display: grid; place-items: center; aspect-ratio: 3 / 4; border-radius: var(--radius-sm); background: var(--color-image-bg); color: var(--color-faint); font-size: var(--font-size-sm); }
+.vs-candidate .vs-btn { width: 100%; font-size: var(--font-size-sm); padding: 7px 8px; }
+.vs-candidate .vs-row { gap: var(--space-6); flex-wrap: nowrap; }
+.vs-candidate .vs-muted { overflow: hidden; font-size: var(--font-size-xs); text-overflow: ellipsis; white-space: nowrap; }
 /* 変更欄や変更の結果がある立ち絵は横幅いっぱいに広げ、元の1枚の隣へ出す。 */
-.vs-candidate.vs-figure-wide { grid-column: 1 / -1; grid-template-columns: minmax(150px, 220px) 1fr; gap: 16px; align-items: start; }
-.vs-figure-main { display: grid; gap: 6px; align-content: start; }
+.vs-candidate.vs-figure-wide { grid-column: 1 / -1; grid-template-columns: minmax(150px, 220px) 1fr; gap: var(--space-16); align-items: start; }
+.vs-figure-main { display: grid; gap: var(--space-6); align-content: start; }
 /* 既定・変更・複製・削除。枠が狭いと1列では文字が1字ずつ折り返すので、2列に並べる。 */
-.vs-figure-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-.vs-figure-order { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.vs-figure-actions { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-6); }
+.vs-figure-order { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-6); }
 .vs-figure-actions .vs-btn { white-space: nowrap; }
-.vs-figure-edit { display: grid; gap: 8px; align-content: start; }
+.vs-figure-edit { display: grid; gap: var(--space-8); align-content: start; }
 .vs-figure-edit p { margin: 0; }
-.vs-figure-edit .vs-muted { white-space: normal; overflow: visible; font-size: 12px; }
+.vs-figure-edit .vs-muted { white-space: normal; overflow: visible; font-size: var(--font-size-sm); }
 .vs-figure-edit .vs-row { flex-wrap: wrap; }
 /* 格子の中のボタンは、何もしないと横幅いっぱいに伸びる。文字の幅にとどめる。 */
 .vs-figure-edit .vs-btn { width: auto; justify-self: start; }
@@ -185,42 +273,42 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 @media (max-width: 640px) {
   .vs-candidate.vs-figure-wide { grid-template-columns: 1fr; }
 }
-.vs-candidate.review-similar { border-color: #6d9877; background: #f3f8f3; }
-.vs-candidate.review-different { border-color: #c08a76; background: #faf3f0; opacity: .75; }
+.vs-candidate.review-similar { border-color: var(--color-ok-mark); background: var(--color-ok-bg-soft); }
+.vs-candidate.review-different { border-color: var(--color-error-line); background: var(--color-error-bg); opacity: .75; }
 
 /* --- 人物の状態指定 --- */
 .vs-state-box {
-  margin-top: 10px;
+  margin-top: var(--space-10);
   padding: 10px;
-  background: #f8f5f0;
-  border-radius: 6px;
-  border: 1px solid #e2dacd;
+  background: var(--color-surface-soft);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border-soft);
 }
 .vs-state-title {
   font-weight: bold;
-  margin-bottom: 6px;
-  font-size: 14px;
+  margin-bottom: var(--space-6);
+  font-size: var(--font-size-lg);
 }
 .vs-state-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 6px;
+  gap: var(--space-6);
 }
 .vs-state-grid label, .vs-state-field label {
-  font-size: 12px;
+  font-size: var(--font-size-sm);
 }
 .vs-state-field {
-  margin-top: 6px;
+  margin-top: var(--space-6);
 }
 .vs-state-actions {
-  margin-top: 8px;
+  margin-top: var(--space-8);
   display: flex;
-  gap: 8px;
+  gap: var(--space-8);
   align-items: center;
   flex-wrap: wrap;
 }
 .vs-state-actions .vs-btn {
-  font-size: 12px;
+  font-size: var(--font-size-sm);
   padding: 4px 8px;
 }
 .vs-state-pill-ok {
@@ -233,10 +321,10 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 }
 /* 状態画像は縦長。作りこみで細部を見るため、切り抜かず大きめに出す。 */
 .vs-state-preview {
-  margin-top: 8px;
+  margin-top: var(--space-8);
   display: flex;
   align-items: flex-end;
-  gap: 8px;
+  gap: var(--space-8);
 }
 .vs-state-thumb {
   width: auto;
@@ -247,13 +335,13 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
   cursor: zoom-in;
 }
 .vs-state-warn-note {
-  font-size: 12px;
-  margin-bottom: 6px;
-  color: #856404;
+  font-size: var(--font-size-sm);
+  margin-bottom: var(--space-6);
+  color: var(--color-warn);
 }
 /* 人物の状態指定を開いたときの、最初の案内文。 */
 .vs-state-lead {
-  font-size: 12px;
+  font-size: var(--font-size-sm);
   margin: 6px 0 10px;
 }
 
@@ -261,151 +349,151 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 
 /* 取り消せない操作の確認ダイアログ。 */
 .confirm-overlay { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 24px; background: rgba(28, 24, 20, .55); }
-.confirm-dialog { width: min(520px, 100%); max-height: 86vh; overflow: auto; border: 1px solid #cfc6b8; background: #fbf8f2; padding: 26px 28px 22px; box-shadow: 0 22px 60px rgba(40, 30, 22, .28); }
+.confirm-dialog { width: min(520px, 100%); max-height: 86vh; overflow: auto; border: 1px solid var(--color-border-strong); background: var(--color-surface-soft); padding: 26px 28px 22px; box-shadow: 0 22px 60px rgba(40, 30, 22, .28); }
 .confirm-dialog h2 { margin: 0 0 12px; font: 600 20px "Yu Mincho", "YuMincho", serif; }
-.confirm-lead { margin: 0 0 14px; color: #4c483f; line-height: 1.8; font-size: 14px; }
-.confirm-items-label { margin: 0 0 6px; color: #8a4d38; font-size: 11px; font-weight: 700; letter-spacing: .06em; }
-.confirm-items { margin: 0 0 14px; padding-left: 20px; color: #5d584f; font-size: 13px; line-height: 1.9; }
-.confirm-note { margin: 0 0 14px; border-left: 3px solid #c9c0b2; padding: 8px 12px; background: #f3efe7; color: #6e685f; font-size: 12px; line-height: 1.8; }
-.confirm-error { margin: 0 0 14px; color: #9b4f3d; font-size: 12px; }
+.confirm-lead { margin: 0 0 14px; color: var(--color-ink-soft); line-height: 1.8; font-size: var(--font-size-lg); }
+.confirm-items-label { margin: 0 0 6px; color: var(--color-danger); font-size: var(--font-size-xs); font-weight: 700; letter-spacing: .06em; }
+.confirm-items { margin: 0 0 14px; padding-left: 20px; color: var(--color-muted); font-size: var(--font-size-md); line-height: 1.9; }
+.confirm-note { margin: 0 0 14px; border-left: 3px solid var(--color-border-strong); padding: 8px 12px; background: var(--color-bg); color: var(--color-muted-soft); font-size: var(--font-size-sm); line-height: 1.8; }
+.confirm-error { margin: 0 0 14px; color: var(--color-danger); font-size: var(--font-size-sm); }
 /* 実行の前に選ばせるもの（履歴を残すか上書きするか、など）。 */
-.confirm-extra { margin: 0 0 16px; border: 1px solid #ded7c9; background: #fff; padding: 12px 14px; }
-.confirm-extra label { font-size: 12px; }
-.vs-choice { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; cursor: pointer; }
+.confirm-extra { margin: 0 0 16px; border: 1px solid var(--color-border-card); background: var(--color-white); padding: 12px 14px; }
+.confirm-extra label { font-size: var(--font-size-sm); }
+.vs-choice { display: inline-flex; align-items: center; gap: var(--space-6); font-size: var(--font-size-md); cursor: pointer; }
 /* 二択を並べて選ぶカード（何を作るか）。選んだ側だけ枠と背景を濃くする。 */
-.vs-mode-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
-.vs-mode-card { display: grid; gap: 6px; padding: 14px 16px; text-align: left; border: 1px solid #ded7c9; border-radius: 8px; background: #fffdf8; cursor: pointer; }
-.vs-mode-card strong { font-size: 14px; color: #2e3934; }
-.vs-mode-card .vs-muted { font-size: 12px; line-height: 1.6; }
-.vs-mode-card.active { border-color: #2e3934; background: #f2efe7; }
+.vs-mode-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-10); margin-top: var(--space-12); }
+.vs-mode-card { display: grid; gap: var(--space-6); padding: 14px 16px; text-align: left; border: 1px solid var(--color-border-card); border-radius: var(--radius-md); background: var(--color-surface); cursor: pointer; }
+.vs-mode-card strong { font-size: var(--font-size-lg); color: var(--color-primary); }
+.vs-mode-card .vs-muted { font-size: var(--font-size-sm); line-height: 1.6; }
+.vs-mode-card.active { border-color: var(--color-primary); background: var(--color-bg); }
 
 .vs-choice input { cursor: pointer; }
-.confirm-actions { display: flex; justify-content: flex-end; gap: 10px; }
-.confirm-actions button { border: 1px solid #bdb3a6; background: #fff; color: #3b3831; padding: 11px 18px; font-size: 13px; cursor: pointer; }
+.confirm-actions { display: flex; justify-content: flex-end; gap: var(--space-10); }
+.confirm-actions button { border: 1px solid var(--color-dark-muted); background: var(--color-white); color: var(--color-ink-soft); padding: 11px 18px; font-size: var(--font-size-md); cursor: pointer; }
 .confirm-actions button:disabled { opacity: .55; cursor: not-allowed; }
-.confirm-actions .confirm-danger { border-color: #a44b34; background: #a44b34; color: #fff; font-weight: 700; }
-.confirm-actions .confirm-danger:hover:not(:disabled) { background: #8d3f2b; }
+.confirm-actions .confirm-danger { border-color: var(--color-danger-strong); background: var(--color-danger-strong); color: var(--color-white); font-weight: 700; }
+.confirm-actions .confirm-danger:hover:not(:disabled) { background: var(--color-danger-strong-hover); }
 
 /* 進捗のあるところには必ず中止も置く（GPUは1件ずつしか使えないため）。 */
-.vs-progress-block { margin-top: 10px; }
-.vs-cancel { margin-top: 8px; }
+.vs-progress-block { margin-top: var(--space-10); }
+.vs-cancel { margin-top: var(--space-8); }
 /* 押せない理由をボタンのすぐ下に出す。 */
-.vs-block-reason { margin-top: 6px; font-size: 12px; }
+.vs-block-reason { margin-top: var(--space-6); font-size: var(--font-size-sm); }
 
 /* 生成エンジンの接続状態（作品づくりの前提なので制作画面に常時出す）。 */
-.vs-engine-bar { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 18px; padding: 10px 14px; border: 1px solid #dfd7c9; background: #fbf8f2; }
-.vs-live-dot, .vs-offline-dot { font-size: 12px; }
-.vs-live-dot { color: #3d704b; }
-.vs-live-dot::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 8px; border-radius: 50%; background: #5d8a67; box-shadow: 0 0 0 4px #dce7dc; }
-.vs-offline-dot { color: #9b4f3d; }
-.vs-offline-dot::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 8px; border-radius: 50%; background: #b45b45; box-shadow: 0 0 0 4px #eeddd7; }
-.vs-engine-toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 50; display: flex; align-items: center; gap: 14px; padding: 12px 18px; border: 1px solid #c9a094; background: #fbf8f2; box-shadow: 0 10px 30px rgba(40, 30, 22, .2); font-size: 13px; }
+.vs-engine-bar { display: flex; align-items: center; gap: var(--space-14); flex-wrap: wrap; margin-bottom: var(--space-18); padding: 10px 14px; border: 1px solid var(--color-border-card); background: var(--color-surface-soft); }
+.vs-live-dot, .vs-offline-dot { font-size: var(--font-size-sm); }
+.vs-live-dot { color: var(--color-ok); }
+.vs-live-dot::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: var(--space-8); border-radius: 50%; background: var(--color-ok-mark); box-shadow: 0 0 0 4px var(--color-ok-border-soft); }
+.vs-offline-dot { color: var(--color-danger); }
+.vs-offline-dot::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: var(--space-8); border-radius: 50%; background: var(--color-accent); box-shadow: 0 0 0 4px var(--color-error-bg); }
+.vs-engine-toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 50; display: flex; align-items: center; gap: var(--space-14); padding: 12px 18px; border: 1px solid var(--color-error-line); background: var(--color-surface-soft); box-shadow: 0 10px 30px rgba(40, 30, 22, .2); font-size: var(--font-size-md); }
 
 /* シーンは「出来上がり（キーフレーム）」を主役に、設定と手順を右へ。 */
-.vs-still-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; margin-top: 14px; align-items: start; }
-.vs-still-image { display: grid; gap: 6px; width: 100%; padding: 0; border: 1px solid #ded7c9; border-radius: 8px; background: #f6f2ea; cursor: pointer; overflow: hidden; }
+.vs-still-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-18); margin-top: var(--space-14); align-items: start; }
+.vs-still-image { display: grid; gap: var(--space-6); width: 100%; padding: 0; border: 1px solid var(--color-border-card); border-radius: var(--radius-md); background: var(--color-surface-sunken); cursor: pointer; overflow: hidden; }
 .vs-still-image img { display: block; width: 100%; height: auto; }
-.vs-still-image span { padding: 0 0 8px; font-size: 11px; }
+.vs-still-image span { padding: 0 0 8px; font-size: var(--font-size-xs); }
 .vs-still-image.empty { display: grid; place-items: center; min-height: 200px; cursor: default; }
 /* 合成に渡る素材（背景と、人物ごとに使う立ち絵）の一覧。高さをそろえて横に並べる。 */
-.vs-still-sources { display: flex; flex-wrap: wrap; gap: 10px; margin: 4px 0 2px; }
-.vs-still-source { display: grid; gap: 4px; margin: 0; }
+.vs-still-sources { display: flex; flex-wrap: wrap; gap: var(--space-10); margin: 4px 0 2px; }
+.vs-still-source { display: grid; gap: var(--space-4); margin: 0; }
 /* 渡す素材の確認なので切り抜かず、絵の全体をそれぞれの縦横比のまま見せる。 */
-.vs-still-source-image { display: block; height: 132px; width: auto; max-width: 236px; object-fit: contain; border: 1px solid #ddd5c7; border-radius: 7px; background: #efe9df; cursor: zoom-in; }
+.vs-still-source-image { display: block; height: 132px; width: auto; max-width: 236px; object-fit: contain; border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-image-bg); cursor: zoom-in; }
 .vs-still-source-image.figure { max-width: 132px; }
 .vs-still-source-image.empty { display: grid; place-items: center; width: 132px; cursor: default; }
 .vs-still-source-image.figure.empty { width: 88px; }
 /* 静止画・シーンの一覧。1行に1件並べ、開いた1件だけ行の下に中身を広げる。 */
-.vs-fold-toolbar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
-.vs-fold-toolbar h2 { margin: 0 auto 0 0; font-size: 20px; }
-.vs-fold-filters { gap: 6px; }
-.vs-fold-filters .vs-tab { padding: 5px 12px; font-size: 12px; }
+.vs-fold-toolbar { display: flex; align-items: center; gap: var(--space-12); flex-wrap: wrap; margin-bottom: var(--space-14); }
+.vs-fold-toolbar h2 { margin: 0 auto 0 0; font-size: var(--font-size-h2); }
+.vs-fold-filters { gap: var(--space-6); }
+.vs-fold-filters .vs-tab { padding: 5px 12px; font-size: var(--font-size-sm); }
 .vs-fold-lead { margin: -6px 0 14px; line-height: 1.8; }
-.vs-fold-list { display: grid; gap: 8px; }
-.vs-fold-item { position: relative; border: 1px solid #d8d0c2; background: #fffdf8; border-radius: 10px; scroll-margin-top: 12px; }
-.vs-fold-item.open { border-color: #b3a894; }
+.vs-fold-list { display: grid; gap: var(--space-8); }
+.vs-fold-item { position: relative; border: 1px solid var(--color-border); background: var(--color-surface); border-radius: var(--radius-lg); scroll-margin-top: var(--space-12); }
+.vs-fold-item.open { border-color: var(--color-border-hover); }
 .vs-fold-line { display: flex; align-items: center; }
-.vs-fold-item.open .vs-fold-line { border-bottom: 1px solid #e2dacd; }
-.vs-fold-head { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 8px 14px; border: 0; border-radius: 10px; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
-.vs-fold-head:hover { background: #f6f2ea; }
-.vs-fold-item.open .vs-fold-head { border-radius: 10px 10px 0 0; }
+.vs-fold-item.open .vs-fold-line { border-bottom: 1px solid var(--color-border-soft); }
+.vs-fold-head { flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--space-12); padding: 8px 14px; border: 0; border-radius: var(--radius-lg); background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.vs-fold-head:hover { background: var(--color-surface-sunken); }
+.vs-fold-item.open .vs-fold-head { border-radius: var(--radius-lg) 10px 0 0; }
 /* 右に並べ替えの操作が続く行では、見出しの右の角を丸めない。 */
 .vs-fold-line > .vs-fold-head:not(:last-child) { border-top-right-radius: 0; border-bottom-right-radius: 0; }
-.vs-fold-order { flex: none; display: flex; align-items: center; gap: 4px; padding: 0 10px 0 6px; }
+.vs-fold-order { flex: none; display: flex; align-items: center; gap: var(--space-4); padding: 0 10px 0 6px; }
 .vs-fold-order .vs-btn { padding: 4px 9px; }
-.vs-fold-grip { padding: 4px 6px; color: #8f887c; font-size: 16px; cursor: grab; user-select: none; }
+.vs-fold-grip { padding: 4px 6px; color: var(--color-dark-border); font-size: 16px; cursor: grab; user-select: none; }
 .vs-fold-item.dragging { opacity: 0.5; }
 /* 掴んだ行を落とす位置。行と行の間（隙間 8px）の中ほどに線を引く。 */
-.vs-fold-item.drop-before::before, .vs-fold-item.drop-after::after { content: ""; position: absolute; left: 0; right: 0; height: 2px; border-radius: 1px; background: #2e3934; pointer-events: none; }
+.vs-fold-item.drop-before::before, .vs-fold-item.drop-after::after { content: ""; position: absolute; left: 0; right: 0; height: 2px; border-radius: 1px; background: var(--color-primary); pointer-events: none; }
 .vs-fold-item.drop-before::before { top: -6px; }
 .vs-fold-item.drop-after::after { bottom: -6px; }
-.vs-fold-caret { flex: none; width: 12px; color: #77716a; font-size: 12px; }
-.vs-fold-thumb { flex: none; display: block; width: 72px; height: 45px; object-fit: cover; border: 1px solid #ddd5c7; border-radius: 5px; background: #efe9df; }
+.vs-fold-caret { flex: none; width: 12px; color: var(--color-faint); font-size: var(--font-size-sm); }
+.vs-fold-thumb { flex: none; display: block; width: 72px; height: 45px; object-fit: cover; border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-image-bg); }
 .vs-fold-text { flex: 1; min-width: 0; display: grid; gap: 2px; }
 .vs-fold-text > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.vs-fold-text strong { font-size: 14px; }
+.vs-fold-text strong { font-size: var(--font-size-lg); }
 .vs-fold-body { padding: 14px 20px 18px; }
-.vs-still-body-actions { display: flex; justify-content: flex-end; margin-bottom: 4px; }
+.vs-still-body-actions { display: flex; justify-content: flex-end; margin-bottom: var(--space-4); }
 /* 選んでいる背景。名前だけでは見分けにくいので、選ぶ欄のすぐ下に絵の全体を出す。 */
-.vs-picked-background { max-width: 280px; margin-top: 6px; aspect-ratio: auto; object-fit: contain; }
+.vs-picked-background { max-width: 280px; margin-top: var(--space-6); aspect-ratio: auto; object-fit: contain; }
 /* シーン画面では起点の1枚を確認できれば足りるので、小さめに出す。 */
 .vs-scene-start { max-width: 320px; }
-.vs-shot-video { display: grid; gap: 6px; margin-top: 8px; padding: 0; border: 1px solid #ded7c9; border-radius: 8px; background: #f6f2ea; cursor: pointer; overflow: hidden; }
+.vs-shot-video { display: grid; gap: var(--space-6); margin-top: var(--space-8); padding: 0; border: 1px solid var(--color-border-card); border-radius: var(--radius-md); background: var(--color-surface-sunken); cursor: pointer; overflow: hidden; }
 .vs-shot-video img, .vs-shot-video video { display: block; width: 100%; max-width: 360px; height: auto; }
-.vs-shot-video span { padding: 0 0 8px; font-size: 11px; }
+.vs-shot-video span { padding: 0 0 8px; font-size: var(--font-size-xs); }
 /* 生成済みのカットは「何から作って、何が出来たか」を横並びで見比べられるようにする。 */
-.vs-shot-frames { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 260px)); justify-content: start; gap: 10px; margin-top: 10px; align-items: start; }
+.vs-shot-frames { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 260px)); justify-content: start; gap: var(--space-10); margin-top: var(--space-10); align-items: start; }
 .vs-shot-frames > * { margin-top: 0; max-width: none; }
 .vs-shot-frames img, .vs-shot-frames video { width: 100%; max-width: none; height: auto; }
 .vs-shot-frames .empty { min-height: 120px; }
 /* カットの覚え書き。設定を畳んだままでも読めるところに置く。 */
-.vs-shot-note { margin: 10px 0 0; border-left: 3px solid #cbc2b3; padding: 2px 0 2px 10px; color: #5c574f; font-size: 12px; line-height: 1.7; white-space: pre-wrap; word-break: break-word; }
+.vs-shot-note { margin: 10px 0 0; border-left: 3px solid var(--color-border-strong); padding: 2px 0 2px 10px; color: var(--color-muted); font-size: var(--font-size-sm); line-height: 1.7; white-space: pre-wrap; word-break: break-word; }
 /* セリフ・ナレーションの行。上から順に読み上げられる。 */
-.vs-speech-lines { display: grid; gap: 6px; justify-items: start; }
-.vs-speech-line { display: grid; gap: 4px; width: 100%; }
+.vs-speech-lines { display: grid; gap: var(--space-6); justify-items: start; }
+.vs-speech-line { display: grid; gap: var(--space-4); width: 100%; }
 
 /* 生成物の拡大表示。 */
 .vs-lightbox { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; padding: 28px; background: rgba(24, 20, 16, .78); }
-.vs-lightbox figure { margin: 0; max-width: min(1100px, 100%); max-height: 90vh; display: grid; gap: 10px; }
-.vs-lightbox img, .vs-lightbox video { max-width: 100%; max-height: 80vh; object-fit: contain; background: #14100d; }
-.vs-lightbox figcaption { display: flex; align-items: center; justify-content: space-between; gap: 16px; color: #f3ece1; font-size: 13px; }
-.vs-lightbox .vs-btn { background: transparent; color: #f3ece1; border-color: #8b8175; }
+.vs-lightbox figure { margin: 0; max-width: min(1100px, 100%); max-height: 90vh; display: grid; gap: var(--space-10); }
+.vs-lightbox img, .vs-lightbox video { max-width: 100%; max-height: 80vh; object-fit: contain; background: var(--color-media-bg); }
+.vs-lightbox figcaption { display: flex; align-items: center; justify-content: space-between; gap: var(--space-16); color: var(--color-dark-text); font-size: var(--font-size-md); }
+.vs-lightbox .vs-btn { background: transparent; color: var(--color-dark-text); border-color: var(--color-dark-border); }
 /* 拡大した画像は、押せば閉じる。 */
 .vs-lightbox-image { cursor: zoom-out; }
 /* 一覧から開いたときの前後の切り替え。画面の左右の端に置く。 */
-.vs-lightbox-step { position: fixed; top: 50%; transform: translateY(-50%); z-index: 71; width: 48px; height: 72px; border: 1px solid #8b8175; border-radius: 8px; background: rgba(20, 16, 13, .6); color: #f3ece1; font-size: 32px; line-height: 1; cursor: pointer; }
+.vs-lightbox-step { position: fixed; top: 50%; transform: translateY(-50%); z-index: 71; width: 48px; height: 72px; border: 1px solid var(--color-dark-border); border-radius: var(--radius-md); background: rgba(20, 16, 13, .6); color: var(--color-dark-text); font-size: 32px; line-height: 1; cursor: pointer; }
 .vs-lightbox-step:hover { background: rgba(20, 16, 13, .85); }
 .vs-lightbox-step.prev { left: 16px; }
 .vs-lightbox-step.next { right: 16px; }
-.vs-lightbox-count { margin-left: 12px; color: #b7ada0; font-size: 12px; }
+.vs-lightbox-count { margin-left: var(--space-12); color: var(--color-dark-muted); font-size: var(--font-size-sm); }
 /* 参照画像の拡大は、基準画像と横並びで見る。 */
-.vs-lightbox-compare { display: grid; gap: 12px; width: min(1240px, 100%); max-height: 92vh; }
-.vs-lightbox-compare header { display: flex; align-items: center; justify-content: space-between; gap: 16px; color: #f3ece1; font-size: 14px; }
-.vs-lightbox-compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; min-height: 0; }
-.vs-lightbox-compare-grid figure { margin: 0; display: grid; gap: 8px; min-width: 0; align-content: start; }
-.vs-lightbox-compare-grid img { width: 100%; max-height: 74vh; object-fit: contain; background: #14100d; }
-.vs-lightbox-compare-grid figcaption { color: #d9d1c4; font-size: 12px; text-align: center; }
-.vs-lightbox-compare .vs-muted { color: #b7ada0; font-size: 11px; text-align: center; }
+.vs-lightbox-compare { display: grid; gap: var(--space-12); width: min(1240px, 100%); max-height: 92vh; }
+.vs-lightbox-compare header { display: flex; align-items: center; justify-content: space-between; gap: var(--space-16); color: var(--color-dark-text); font-size: var(--font-size-lg); }
+.vs-lightbox-compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-14); min-height: 0; }
+.vs-lightbox-compare-grid figure { margin: 0; display: grid; gap: var(--space-8); min-width: 0; align-content: start; }
+.vs-lightbox-compare-grid img { width: 100%; max-height: 74vh; object-fit: contain; background: var(--color-media-bg); }
+.vs-lightbox-compare-grid figcaption { color: var(--color-border); font-size: var(--font-size-sm); text-align: center; }
+.vs-lightbox-compare .vs-muted { color: var(--color-dark-muted); font-size: var(--font-size-xs); text-align: center; }
 .vs-lightbox-compare .vs-candidate-placeholder { min-height: 40vh; }
 /* 見比べたその場で判定できるようにする操作列。 */
-.vs-lightbox-actions { display: flex; align-items: center; justify-content: center; gap: 10px; }
-.vs-lightbox-actions .vs-muted { color: #b7ada0; font-size: 12px; }
-.vs-lightbox-actions .vs-btn.ghost { color: #f3ece1; border-color: #8b8175; }
+.vs-lightbox-actions { display: flex; align-items: center; justify-content: center; gap: var(--space-10); }
+.vs-lightbox-actions .vs-muted { color: var(--color-dark-muted); font-size: var(--font-size-sm); }
+.vs-lightbox-actions .vs-btn.ghost { color: var(--color-dark-text); border-color: var(--color-dark-border); }
 /* 主な操作は塗りで目立たせる（暗い背景の上でも、どれを押せば決まるか分かるように）。 */
-.vs-lightbox-actions .vs-btn:not(.ghost) { background: #f3ece1; color: #202925; border-color: #f3ece1; }
+.vs-lightbox-actions .vs-btn:not(.ghost) { background: var(--color-dark-text); color: var(--color-ink-strong); border-color: var(--color-dark-text); }
 .vs-lightbox-actions .vs-btn:not(.ghost):disabled { opacity: .6; }
 
 /* 見比べてから判定する順に、上段＝大きく比較、下段＝似ている／違う。 */
-.vs-reference-actions { display: grid; gap: 6px; margin-top: 8px; }
+.vs-reference-actions { display: grid; gap: var(--space-6); margin-top: var(--space-8); }
 .vs-reference-actions > .vs-btn { width: 100%; }
-.vs-review-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.vs-review-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-6); }
 .vs-review-row .vs-btn { width: 100%; }
 
 /* 登場人物の詳細（見た目の登録状況と、人物モデルの素性）。 */
-.vs-detail-body { display: grid; gap: 6px; margin-top: 8px; font-size: 12px; color: #5c574f; }
-.vs-detail-path { font-family: ui-monospace, "Consolas", monospace; font-size: 11px; word-break: break-all; }
-.vs-model-tests-strip { display: flex; gap: 6px; margin-top: 4px; }
-.vs-model-tests-strip img { width: 33%; max-width: 96px; aspect-ratio: 3 / 4; object-fit: cover; border: 1px solid #ded7c9; border-radius: 4px; background: #f0ebe1; }
+.vs-detail-body { display: grid; gap: var(--space-6); margin-top: var(--space-8); font-size: var(--font-size-sm); color: var(--color-muted); }
+.vs-detail-path { font-family: ui-monospace, "Consolas", monospace; font-size: var(--font-size-xs); word-break: break-all; }
+.vs-model-tests-strip { display: flex; gap: var(--space-6); margin-top: var(--space-4); }
+.vs-model-tests-strip img { width: 33%; max-width: 96px; aspect-ratio: 3 / 4; object-fit: cover; border: 1px solid var(--color-border-card); border-radius: 4px; background: var(--color-image-bg); }
 
 
 @media (max-width: 860px) {
@@ -413,75 +501,75 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
   .vs-mode-cards { grid-template-columns: 1fr; }
 }
 .vs-engine-spacer { flex: 1; }
-.vs-engine-job { display: inline-flex; align-items: center; gap: 10px; font-size: 12px; color: #4a463f; }
+.vs-engine-job { display: inline-flex; align-items: center; gap: var(--space-10); font-size: var(--font-size-sm); color: var(--color-ink-soft); }
 
 /* 参照画像は基準と並べて判定する。 */
-.vs-reference-compare { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+.vs-reference-compare { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); }
 .vs-reference-compare figure { margin: 0; min-width: 0; }
 .vs-reference-compare img { display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: cover; }
-.vs-reference-compare figcaption { padding: 4px 0; color: #6f6a62; font-size: 10px; text-align: center; }
+.vs-reference-compare figcaption { padding: 4px 0; color: var(--color-muted-soft); font-size: 10px; text-align: center; }
 
 /* 人物モデルの確認画像8枚。 */
-.vs-model-tests { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 12px 0; }
-.vs-model-test { display: grid; gap: 4px; padding: 0; border: 1px solid #ded7c9; border-radius: 6px; background: #f6f2ea; cursor: pointer; overflow: hidden; }
+.vs-model-tests { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-8); margin: 12px 0; }
+.vs-model-test { display: grid; gap: var(--space-4); padding: 0; border: 1px solid var(--color-border-card); border-radius: var(--radius-sm); background: var(--color-surface-sunken); cursor: pointer; overflow: hidden; }
 .vs-model-test img { display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: cover; }
-.vs-model-test span { padding: 0 0 6px; color: #57635a; font-size: 10px; font-weight: 700; text-align: center; }
-.vs-review-guide { margin-top: 12px; border-left: 3px solid #bd5c41; padding: 10px 14px; background: #f7efe9; }
-.vs-review-guide strong { font-size: 13px; }
-.vs-review-guide ol { margin: 8px 0 0; padding-left: 20px; color: #5d584f; font-size: 12px; line-height: 1.9; }
+.vs-model-test span { padding: 0 0 6px; color: var(--color-ok-muted); font-size: 10px; font-weight: 700; text-align: center; }
+.vs-review-guide { margin-top: var(--space-12); border-left: 3px solid var(--color-accent); padding: 10px 14px; background: var(--color-surface-sunken); }
+.vs-review-guide strong { font-size: var(--font-size-md); }
+.vs-review-guide ol { margin: 8px 0 0; padding-left: 20px; color: var(--color-muted); font-size: var(--font-size-sm); line-height: 1.9; }
 
 @media (max-width: 860px) {
   .vs-model-tests { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-.vs-project-style { margin-top: 12px; }
-.vs-project-style .vs-row { margin-top: 6px; }
+.vs-project-style { margin-top: var(--space-12); }
+.vs-project-style .vs-row { margin-top: var(--space-6); }
 .vs-project-style input { max-width: 520px; }
 /* いま扱っている作品は、どの画面でも見えるようにしておく。 */
-.vs-project-context { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; padding: 8px 4px; border-bottom: 1px solid #e7e0d3; }
+.vs-project-context { display: flex; align-items: center; gap: var(--space-12); flex-wrap: wrap; margin-bottom: var(--space-14); padding: 8px 4px; border-bottom: 1px solid var(--color-track); }
 .vs-project-context strong { font-size: 22px; line-height: 1.3; }
 .vs-project-context .vs-btn { margin-left: auto; }
 /* 作品の選択・作成・設定・削除をまとめる画面。 */
 .vs-project-bar strong { font-size: 15px; }
-.vs-project-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; margin-top: 14px; }
-.vs-project-item { display: grid; gap: 4px; justify-items: start; text-align: left; padding: 12px 14px; border: 1px solid #ded7c9; border-radius: 8px; background: #fffdf8; cursor: pointer; }
-.vs-project-item:hover { border-color: #b9ad99; }
-.vs-project-item.selected { border-color: #8a7f6b; background: #f6f1e6; box-shadow: inset 0 0 0 1px #8a7f6b; }
+.vs-project-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: var(--space-10); margin-top: var(--space-14); }
+.vs-project-item { display: grid; gap: var(--space-4); justify-items: start; text-align: left; padding: 12px 14px; border: 1px solid var(--color-border-card); border-radius: var(--radius-md); background: var(--color-surface); cursor: pointer; }
+.vs-project-item:hover { border-color: var(--color-border-hover); }
+.vs-project-item.selected { border-color: var(--color-selected-quiet); background: var(--color-surface-sunken); box-shadow: inset 0 0 0 1px var(--color-selected-quiet); }
 /* 新規作成の枠。既存の作品と地続きに見えないよう、破線と淡い地色で分ける。 */
-.vs-project-item.add { border-style: dashed; background: transparent; color: #6a655d; }
-.vs-project-item.add:hover { border-color: #8a7f6b; background: #faf7f0; }
-.vs-project-item.add.selected { border-style: dashed; border-color: #8a7f6b; background: #f6f1e6; box-shadow: inset 0 0 0 1px #8a7f6b; }
-.vs-project-item.add strong { color: #5c574f; }
+.vs-project-item.add { border-style: dashed; background: transparent; color: var(--color-muted-soft); }
+.vs-project-item.add:hover { border-color: var(--color-selected-quiet); background: var(--color-surface-soft); }
+.vs-project-item.add.selected { border-style: dashed; border-color: var(--color-selected-quiet); background: var(--color-surface-sunken); box-shadow: inset 0 0 0 1px var(--color-selected-quiet); }
+.vs-project-item.add strong { color: var(--color-muted); }
 /* 選択中の作品だけの設定。上の一覧（新規作成を含む）と線で切り分ける。 */
-.vs-project-settings { margin-top: 18px; padding-top: 14px; border-top: 1px solid #e7e0d3; }
-.vs-project-settings h3 { margin: 0 0 10px; font-size: 14px; }
+.vs-project-settings { margin-top: var(--space-18); padding-top: 14px; border-top: 1px solid var(--color-track); }
+.vs-project-settings h3 { margin: 0 0 10px; font-size: var(--font-size-lg); }
 /* 更新と削除は、入力欄の並びから離して右端に寄せる。 */
-.vs-project-actions { justify-content: flex-end; margin-top: 12px; }
+.vs-project-actions { justify-content: flex-end; margin-top: var(--space-12); }
 /* 制作へ進む口。設定の欄とは線で分け、押す順番が分かるようにする。 */
-.vs-project-start { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 16px; padding-top: 14px; border-top: 1px solid #e7e0d3; }
+.vs-project-start { display: flex; align-items: center; gap: var(--space-12); flex-wrap: wrap; margin-top: var(--space-16); padding-top: 14px; border-top: 1px solid var(--color-track); }
 /* 一覧の前に置く、その一覧の使い方の一文。 */
 .vs-grid-lead { margin: 16px 0 4px; line-height: 1.9; }
-.vs-grid-lead strong { color: #4a463f; }
+.vs-grid-lead strong { color: var(--color-ink-soft); }
 /* 折りたたみの見出しに件数などを添える。 */
-.vs-collapse > summary .vs-pill { margin-left: 8px; font-weight: 400; }
+.vs-collapse > summary .vs-pill { margin-left: var(--space-8); font-weight: 400; }
 
 /* 設定の確認・変更。 */
 .vs-settings-dialog { width: min(680px, 100%); }
-.vs-settings-list { display: grid; gap: 10px; margin: 16px 0; }
-.vs-settings-list > div { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 12px; align-items: baseline; border-bottom: 1px solid #e4ddd0; padding-bottom: 8px; }
-.vs-settings-list dt { color: #7d766c; font-size: 11px; font-weight: 700; }
-.vs-settings-list dd { margin: 0; color: #3f3d38; font-size: 12px; overflow-wrap: anywhere; }
-.vs-job-history { display: grid; gap: 6px; margin-top: 10px; }
-.vs-job-row { display: grid; grid-template-columns: 76px 150px minmax(0, 1fr); gap: 10px; align-items: baseline; font-size: 12px; }
+.vs-settings-list { display: grid; gap: var(--space-10); margin: 16px 0; }
+.vs-settings-list > div { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: var(--space-12); align-items: baseline; border-bottom: 1px solid var(--color-checker); padding-bottom: 8px; }
+.vs-settings-list dt { color: var(--color-faint); font-size: var(--font-size-xs); font-weight: 700; }
+.vs-settings-list dd { margin: 0; color: var(--color-ink-soft); font-size: var(--font-size-sm); overflow-wrap: anywhere; }
+.vs-job-history { display: grid; gap: var(--space-6); margin-top: var(--space-10); }
+.vs-job-row { display: grid; grid-template-columns: 76px 150px minmax(0, 1fr); gap: var(--space-10); align-items: baseline; font-size: var(--font-size-sm); }
 .vs-job-row .vs-muted { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* この端末に合わせたおすすめ。値だけでなく「なぜそれか」を必ず横に並べる。 */
-.vs-recommend-list { display: grid; gap: 8px; margin-top: 12px; }
-.vs-recommend-row { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 12px; align-items: baseline; border-bottom: 1px solid #e4ddd0; padding-bottom: 8px; }
+.vs-recommend-list { display: grid; gap: var(--space-8); margin-top: var(--space-12); }
+.vs-recommend-row { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: var(--space-12); align-items: baseline; border-bottom: 1px solid var(--color-checker); padding-bottom: 8px; }
 .vs-recommend-row > div { display: grid; gap: 3px; }
-.vs-recommend-name { color: #7d766c; font-size: 11px; font-weight: 700; }
-.vs-recommend-row strong { font-size: 13px; color: #3f3d38; }
-.vs-recommend-row .vs-muted { font-size: 12px; line-height: 1.6; }
-.vs-recommend-note { color: #7c5f34; font-size: 12px; line-height: 1.6; }
+.vs-recommend-name { color: var(--color-faint); font-size: var(--font-size-xs); font-weight: 700; }
+.vs-recommend-row strong { font-size: var(--font-size-md); color: var(--color-ink-soft); }
+.vs-recommend-row .vs-muted { font-size: var(--font-size-sm); line-height: 1.6; }
+.vs-recommend-note { color: var(--color-warn); font-size: var(--font-size-sm); line-height: 1.6; }
 
 /* 合成の丁寧さの選択。ボタンのすぐ上に置き、押す前に選べるようにする。 */
 .vs-quality-field select { max-width: 340px; }
@@ -491,48 +579,48 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 .vs-sidebar {
   position: sticky; top: 0; align-self: flex-start;
   flex: none; width: 236px; height: 100vh; padding: 32px 22px;
-  background: #202925; color: #f8f2e7;
-  display: flex; flex-direction: column; gap: 18px; overflow-y: auto;
+  background: var(--color-sidebar-bg); color: var(--color-on-primary);
+  display: flex; flex-direction: column; gap: var(--space-18); overflow-y: auto;
 }
-.vs-brand { font: 700 18px Georgia, serif; letter-spacing: .16em; color: #d8cdb8; }
-.vs-sidebar nav { display: grid; gap: 6px; }
+.vs-brand { font: 700 18px Georgia, serif; letter-spacing: .16em; color: var(--color-sidebar-brand); }
+.vs-sidebar nav { display: grid; gap: var(--space-6); }
 .vs-nav-item {
-  display: flex; align-items: baseline; gap: 10px; width: 100%;
-  padding: 9px 11px; border: 1px solid transparent; border-radius: 6px;
-  background: transparent; color: #cfc7b8; font-size: 13px; text-align: left; cursor: pointer;
+  display: flex; align-items: baseline; gap: var(--space-10); width: 100%;
+  padding: 9px 11px; border: 1px solid transparent; border-radius: var(--radius-sm);
+  background: transparent; color: var(--color-border-strong); font-size: var(--font-size-md); text-align: left; cursor: pointer;
 }
-.vs-nav-item span { font: 700 10px Georgia, serif; letter-spacing: .1em; color: #8b8878; }
-.vs-nav-item:hover:not(:disabled) { background: #2b3631; color: #f8f2e7; }
-.vs-nav-item.active { background: #f2eee6; border-color: #f2eee6; color: #202925; }
-.vs-nav-item.active span { color: #6d6a5f; }
+.vs-nav-item span { font: 700 10px Georgia, serif; letter-spacing: .1em; color: var(--color-sidebar-muted); }
+.vs-nav-item:hover:not(:disabled) { background: var(--color-primary); color: var(--color-on-primary); }
+.vs-nav-item.active { background: var(--color-bg); border-color: var(--color-bg); color: var(--color-ink-strong); }
+.vs-nav-item.active span { color: var(--color-muted-soft); }
 .vs-nav-item:disabled { opacity: .45; cursor: not-allowed; }
-.vs-sidebar-settings { border-color: #5c6660; color: #e8e1d4; }
-.vs-privacy-note { margin: auto 0 0; color: #8b8878; font-size: 11px; line-height: 1.7; }
+.vs-sidebar-settings { border-color: var(--color-sidebar-border); color: var(--color-sidebar-text); }
+.vs-privacy-note { margin: auto 0 0; color: var(--color-sidebar-muted); font-size: var(--font-size-xs); line-height: 1.7; }
 .vs-main { flex: 1; min-width: 0; max-width: 1080px; padding: 28px 24px 64px; }
 
 /* サイドバーでは横並びの状態表示を縦に積む。 */
 .vs-sidebar .vs-engine-bar {
-  flex-direction: column; align-items: flex-start; gap: 8px; margin: 0;
-  border-color: #39443e; background: #262f2b; color: #cfc7b8; font-size: 12px;
+  flex-direction: column; align-items: flex-start; gap: var(--space-8); margin: 0;
+  border-color: var(--color-sidebar-border-faint); background: var(--color-sidebar-panel); color: var(--color-sidebar-text-soft); font-size: var(--font-size-sm);
 }
-.vs-sidebar .vs-engine-bar .vs-muted { color: #9b9789; word-break: break-all; }
+.vs-sidebar .vs-engine-bar .vs-muted { color: var(--color-sidebar-muted); word-break: break-all; }
 .vs-sidebar .vs-engine-spacer { display: none; }
-.vs-sidebar .vs-engine-job { flex-wrap: wrap; gap: 6px; color: #e8e1d4; }
+.vs-sidebar .vs-engine-job { flex-wrap: wrap; gap: var(--space-6); color: var(--color-sidebar-text); }
 /* 暗い背景なので、枠線ボタンの文字色を明るいほうへ寄せる。 */
-.vs-sidebar .vs-btn.ghost { border-color: #5c6660; color: #e8e1d4; }
-.vs-sidebar .vs-btn.ghost:disabled { border-color: #414a45; color: #8b8878; }
-.vs-sidebar .vs-live-dot { color: #a8c9ae; }
-.vs-sidebar .vs-offline-dot { color: #e0a292; }
+.vs-sidebar .vs-btn.ghost { border-color: var(--color-sidebar-border); color: var(--color-sidebar-text); }
+.vs-sidebar .vs-btn.ghost:disabled { border-color: var(--color-sidebar-border-faint); color: var(--color-sidebar-muted); }
+.vs-sidebar .vs-live-dot { color: var(--color-sidebar-ok); }
+.vs-sidebar .vs-offline-dot { color: var(--color-sidebar-error); }
 
 /* 幅が足りないときは上端の帯にする。作業領域を狭めないよう詰めて置く。 */
 @media (max-width: 900px) {
   .vs-app { flex-direction: column; }
   .vs-sidebar {
     position: sticky; top: 0; z-index: 10;
-    width: 100%; height: auto; padding: 10px 16px; gap: 8px;
+    width: 100%; height: auto; padding: 10px 16px; gap: var(--space-8);
   }
   .vs-brand, .vs-privacy-note { display: none; }
-  .vs-sidebar nav { display: flex; flex-wrap: wrap; gap: 4px; }
+  .vs-sidebar nav { display: flex; flex-wrap: wrap; gap: var(--space-4); }
   .vs-nav-item { padding: 6px 10px; }
   .vs-nav-item span { display: none; }
   .vs-sidebar .vs-engine-bar { flex-direction: row; align-items: center; flex-wrap: wrap; padding: 6px 10px; }
@@ -544,35 +632,33 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 .vs-prompt-preview {
   margin: 4px 0 0;
   padding: 8px 10px;
-  border: 1px solid #d8cfc0;
-  border-radius: 6px;
-  background: #faf7f2;
-  font-size: 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-soft);
+  font-size: var(--font-size-sm);
   line-height: 1.6;
   white-space: pre-wrap;
   word-break: break-word;
 }
 
 /* 置き場所の設定。ダイアログ内の小見出しと、選び方の並び。 */
-.vs-subhead { margin: 18px 0 8px; font-size: 13px; font-weight: 700; color: #46403a; }
-.vs-locations .vs-detail-path { word-break: break-all; font-size: 12px; }
-.vs-mode-list { display: grid; gap: 2px; margin-top: 8px; }
+.vs-subhead { margin: 18px 0 8px; font-size: var(--font-size-md); font-weight: 700; color: var(--color-ink-soft); }
+.vs-locations .vs-detail-path { word-break: break-all; font-size: var(--font-size-sm); }
+.vs-mode-list { display: grid; gap: 2px; margin-top: var(--space-8); }
 
 /* --- 登場人物: 一覧 → 人物の画面 → 手順ごとの画面 --- */
-.vs-character-card { display: grid; gap: 8px; justify-items: start; text-align: left; font: inherit; color: inherit; cursor: pointer; margin-bottom: 0; }
-.vs-character-card:hover { border-color: #2e3934; }
+.vs-character-card { display: grid; gap: var(--space-8); justify-items: start; text-align: left; font: inherit; color: inherit; cursor: pointer; margin-bottom: 0; }
+.vs-character-card:hover { border-color: var(--color-primary); }
 .vs-character-card .vs-thumb { width: 100%; }
-.vs-character-card-open { justify-self: end; font-size: 12px; color: #2e3934; }
-.vs-screen-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
-.vs-screen-head h2 { margin: 0; font-size: 20px; }
+.vs-character-card-open { justify-self: end; font-size: var(--font-size-sm); color: var(--color-primary); }
 /* 手順の画面の終わり方。下へ送っても「保存して閉じる」「閉じる」が見えるよう下に留める。 */
-.vs-screen-footer { position: sticky; bottom: 0; z-index: 10; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 18px -20px -18px; padding: 12px 20px; background: #fffdf8; border-top: 1px solid #e2dacd; border-radius: 0 0 10px 10px; }
-.vs-step-rows { display: grid; gap: 10px; margin: 12px 0 6px; }
-.vs-step-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 12px 14px; border: 1px solid #e2dacd; border-radius: 8px; background: #fbf8f2; }
-.vs-step-row.next { border-color: #bd5c41; box-shadow: 0 0 0 1px #bd5c41 inset; background: #fffdf8; }
-.vs-step-row-body { display: grid; gap: 6px; min-width: 0; }
-.vs-step-thumbs { display: flex; gap: 6px; flex-wrap: wrap; }
-.vs-step-thumb { width: 54px; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 4px; background: #efe9df; }
+.vs-screen-footer { position: sticky; bottom: 0; z-index: 10; display: flex; gap: var(--space-10); flex-wrap: wrap; align-items: center; margin: 18px -20px -18px; padding: 12px 20px; background: var(--color-surface); border-top: 1px solid var(--color-border-soft); border-radius: 0 0 10px 10px; }
+.vs-step-rows { display: grid; gap: var(--space-10); margin: 12px 0 6px; }
+.vs-step-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--space-12); align-items: center; padding: 12px 14px; border: 1px solid var(--color-border-soft); border-radius: var(--radius-md); background: var(--color-surface-soft); }
+.vs-step-row.next { border-color: var(--color-accent); box-shadow: 0 0 0 1px var(--color-accent) inset; background: var(--color-surface); }
+.vs-step-row-body { display: grid; gap: var(--space-6); min-width: 0; }
+.vs-step-thumbs { display: flex; gap: var(--space-6); flex-wrap: wrap; }
+.vs-step-thumb { width: 54px; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 4px; background: var(--color-image-bg); }
 @media (max-width: 640px) {
   .vs-step-row { grid-template-columns: auto minmax(0, 1fr); }
   .vs-step-row > .vs-btn { grid-column: 1 / -1; }
@@ -582,41 +668,54 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 .vs-zoomable { cursor: zoom-in; }
 
 /* 名前の表示と付け替え。 */
-.vs-editable-name { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
-.vs-editable-name h2 { margin: 0; font-size: 20px; }
-.vs-editable-name .vs-rename { padding: 3px 8px; font-size: 11px; }
+.vs-editable-name { display: inline-flex; align-items: center; gap: var(--space-8); flex-wrap: wrap; min-width: 0; }
+.vs-editable-name h2 { margin: 0; font-size: var(--font-size-h2); }
+.vs-editable-name .vs-rename { padding: 3px 8px; font-size: var(--font-size-xs); }
 .vs-editable-name.editing .vs-input { max-width: 220px; padding: 6px 8px; }
-.vs-editable-name.editing .vs-btn { padding: 6px 10px; font-size: 12px; }
-.vs-error-inline { color: #9b3c2b; font-size: 12px; }
+.vs-editable-name.editing .vs-btn { padding: 6px 10px; font-size: var(--font-size-sm); }
+.vs-error-inline { color: var(--color-error); font-size: var(--font-size-sm); }
 
 
 
 /* --- 置いて合成する: 人物ごとの姿と、背景の上の置き場所 --- */
-.vs-method { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; font-size: 12px; cursor: pointer; }
+.vs-method { display: inline-flex; align-items: center; gap: var(--space-6); padding: 5px 12px; font-size: var(--font-size-sm); cursor: pointer; }
 /* 合成の操作欄は画面の半分の幅なので、立ち絵と姿を上に並べ、指定欄はその下に広く取る。 */
-.vs-pose-row { display: grid; gap: 10px; margin-top: 8px; }
-.vs-pose-figures { display: flex; gap: 8px; }
-.vs-pose-figures figure { display: grid; gap: 4px; margin: 0; justify-items: center; }
-.vs-pose-thumb { display: block; height: 160px; width: auto; max-width: 120px; object-fit: contain; border: 1px solid #ddd5c7; border-radius: 6px; background: #efe9df; cursor: zoom-in; }
+.vs-pose-row { display: grid; gap: var(--space-10); margin-top: var(--space-8); }
+.vs-pose-figures { display: flex; gap: var(--space-8); }
+.vs-pose-figures figure { display: grid; gap: var(--space-4); margin: 0; justify-items: center; }
+.vs-pose-thumb { display: block; height: 160px; width: auto; max-width: 120px; object-fit: contain; border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-image-bg); cursor: zoom-in; }
 .vs-pose-thumb.empty { display: grid; place-items: center; width: 90px; cursor: default; }
 /* 切り抜いた姿は透明な部分があるので、市松模様の上に出して抜け具合を見えるようにする。 */
 .vs-pose-cutout {
-  background-color: #f4f0e8;
+  background-color: var(--color-surface-sunken);
   background-image:
-    linear-gradient(45deg, #e3ddd1 25%, transparent 25%, transparent 75%, #e3ddd1 75%),
-    linear-gradient(45deg, #e3ddd1 25%, transparent 25%, transparent 75%, #e3ddd1 75%);
+    linear-gradient(45deg, var(--color-checker) 25%, transparent 25%, transparent 75%, var(--color-checker) 75%),
+    linear-gradient(45deg, var(--color-checker) 25%, transparent 25%, transparent 75%, var(--color-checker) 75%);
   background-size: 14px 14px;
   background-position: 0 0, 7px 7px;
 }
-.vs-pose-fields { display: grid; gap: 6px; min-width: 0; }
+.vs-pose-fields { display: grid; gap: var(--space-6); min-width: 0; }
 /* 背景は出来上がりと同じ縦横比の枠へ隙間なく広げ、はみ出しを中央で切る（下書きと同じ見せ方）。 */
-.vs-placement { position: relative; width: 100%; overflow: hidden; border: 1px solid #ddd5c7; border-radius: 8px; background: #efe9df; touch-action: none; user-select: none; }
+.vs-placement { position: relative; width: 100%; overflow: hidden; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-image-bg); touch-action: none; user-select: none; }
 .vs-placement-background { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
 .vs-placement-person { position: absolute; transform: translateX(-50%); cursor: grab; }
 .vs-placement-person:active { cursor: grabbing; }
 .vs-placement-person img { display: block; height: 100%; width: auto; pointer-events: none; }
 /* 姿がまだ無い人物は立ち絵を薄く出し、置く場所の目安にする。 */
-.vs-placement-person.pending { outline: 1px dashed #9b6a2c; }
+.vs-placement-person.pending { outline: 1px dashed var(--color-warn); }
 .vs-placement-person.pending img { opacity: .55; }
-.vs-placement-name { display: grid; place-items: center; height: 100%; min-width: 40px; padding: 0 6px; background: rgba(255, 253, 248, .7); font-size: 11px; }
-.vs-placement-handle { position: absolute; top: -7px; left: 50%; width: 14px; height: 14px; margin-left: -7px; border: 2px solid #fffdf8; border-radius: 50%; background: #2e3934; box-shadow: 0 1px 3px rgba(0, 0, 0, .35); cursor: ns-resize; }
+.vs-placement-name { display: grid; place-items: center; height: 100%; min-width: 40px; padding: 0 6px; background: rgba(255, 253, 248, .7); font-size: var(--font-size-xs); }
+.vs-placement-handle { position: absolute; top: -7px; left: 50%; width: 14px; height: 14px; margin-left: -7px; border: 2px solid var(--color-surface); border-radius: 50%; background: var(--color-primary); box-shadow: 0 1px 3px rgba(0, 0, 0, .35); cursor: ns-resize; }
+
+/* --- 余白の調整用（以前は各要素の style に直書きしていたもの） ---
+   直書きの style と同じく、ほかの指定より優先させるため !important を付ける。 */
+.vs-mt-4 { margin-top: var(--space-4) !important; }
+.vs-mt-8 { margin-top: var(--space-8) !important; }
+.vs-mt-10 { margin-top: var(--space-10) !important; }
+.vs-mt-12 { margin-top: var(--space-12) !important; }
+.vs-mt-14 { margin-top: var(--space-14) !important; }
+.vs-mb-0 { margin-bottom: 0 !important; }
+.vs-mb-12 { margin-bottom: var(--space-12) !important; }
+.vs-mb-14 { margin-bottom: var(--space-14) !important; }
+.vs-mb-18 { margin-bottom: var(--space-18) !important; }
+.vs-ml-8 { margin-left: var(--space-8) !important; }

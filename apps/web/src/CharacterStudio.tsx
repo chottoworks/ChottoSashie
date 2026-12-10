@@ -5,6 +5,7 @@ import { ConfirmDialog } from "./ConfirmDialog";
 import { EditableName } from "./EditableName";
 import { CompareLightbox, useLightbox } from "./Lightbox";
 import { useMissingModelNote, useRememberedSetting } from "./preferences";
+import { SectionHead } from "./SectionHead";
 
 /** これ以上進まないジョブの状態。ここに入ったら追いかけるのをやめる。 */
 const TERMINAL_JOB_STATES = new Set(["completed", "failed", "cancelled", "interrupted"]);
@@ -657,22 +658,24 @@ export function CharacterStudio({
     <div ref={screenRef} className="vs-character-screen">
       {view === "overview" && (
         <div className="vs-card">
-          <div className="vs-screen-head">
-            <button className="vs-btn ghost" onClick={onClose}>
-              ← 登場人物の一覧へ
-            </button>
-            <EditableName
-              as="h2"
-              name={character.name}
-              onSave={async (name) => {
-                await api.updateCharacter(character.id, { name });
-                await onChanged();
-              }}
-            />
-            <span className={`vs-status ${readyFigures.length > 0 ? "ok" : "warn"}`}>
-              {readyFigures.length > 0 ? "静止画に出せます" : "立ち絵がまだありません"}
-            </span>
-          </div>
+          <SectionHead
+            back={{ label: "登場人物の一覧へ", onClick: onClose }}
+            titleElement={
+              <EditableName
+                as="h2"
+                name={character.name}
+                onSave={async (name) => {
+                  await api.updateCharacter(character.id, { name });
+                  await onChanged();
+                }}
+              />
+            }
+            badges={
+              <span className={`vs-status ${readyFigures.length > 0 ? "ok" : "warn"}`}>
+                {readyFigures.length > 0 ? "静止画に出せます" : "立ち絵がまだありません"}
+              </span>
+            }
+          />
           {error && <div className="vs-error">{error}</div>}
           {notice && <div className="vs-note">{notice}</div>}
           <p className="vs-muted">
@@ -723,12 +726,10 @@ export function CharacterStudio({
 
       {view === "profile" && profile && (
         <div className="vs-card">
-          <div className="vs-screen-head">
-            <button className="vs-btn ghost" disabled={busy !== null} onClick={discardProfileAndClose}>
-              ← {character.name}
-            </button>
-            <h2>プロフィール</h2>
-          </div>
+          <SectionHead
+            back={{ label: character.name, onClick: discardProfileAndClose, disabled: busy !== null }}
+            title="プロフィール"
+          />
           <p className="vs-muted">
             見た目と性格を書きます。人物候補はこの内容から作ります。書けるところだけで構いません。
           </p>
@@ -775,15 +776,11 @@ export function CharacterStudio({
 
       {view === "candidates" && (
         <div className="vs-card">
-          <div className="vs-screen-head">
-            <button className="vs-btn ghost" onClick={backToOverview}>
-              ← {character.name}
-            </button>
-            <h2>人物候補から基準画像を選ぶ</h2>
-            <span className={`vs-status ${hasBase ? "ok" : "warn"}`}>
-              {hasBase ? "選択済み" : "未選択"}
-            </span>
-          </div>
+          <SectionHead
+            back={{ label: character.name, onClick: backToOverview }}
+            title="人物候補から基準画像を選ぶ"
+            badges={<span className={`vs-status ${hasBase ? "ok" : "warn"}`}>{hasBase ? "選択済み" : "未選択"}</span>}
+          />
           <p className="vs-muted">
             プロフィールから人物候補を作り、顔を決める1枚を「これを基準にする」で選びます。
             立ち絵はこの基準画像から作ります。
@@ -898,8 +895,7 @@ export function CharacterStudio({
             <div className="vs-note">
               基準画像に選ばなかった候補が{unusedCandidates}枚あります。
               <button
-                className="vs-btn ghost"
-                style={{ marginLeft: 8 }}
+                className="vs-btn ghost vs-ml-8"
                 disabled={busy !== null}
                 onClick={() => setUnusedDeletion(true)}
               >
@@ -962,15 +958,15 @@ export function CharacterStudio({
 
       {view === "figures" && (
         <div className="vs-card">
-          <div className="vs-screen-head">
-            <button className="vs-btn ghost" onClick={backToOverview}>
-              ← {character.name}
-            </button>
-            <h2>立ち絵を作る</h2>
-            <span className={`vs-status ${readyFigures.length > 0 ? "ok" : "warn"}`}>
-              {readyFigures.length > 0 ? `${readyFigures.length}枚` : "未作成"}
-            </span>
-          </div>
+          <SectionHead
+            back={{ label: character.name, onClick: backToOverview }}
+            title="立ち絵を作る"
+            badges={
+              <span className={`vs-status ${readyFigures.length > 0 ? "ok" : "warn"}`}>
+                {readyFigures.length > 0 ? `${readyFigures.length}枚` : "未作成"}
+              </span>
+            }
+          />
           {error && <div className="vs-error">{error}</div>}
           {notice && <div className="vs-note">{notice}</div>}
           <p className="vs-muted">
