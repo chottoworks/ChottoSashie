@@ -355,9 +355,15 @@ export interface Project {
   scene_transition_seconds: number;
   /** 動画の始まりと終わりも暗転にするか。 */
   scene_transition_edges: boolean;
+  /** カットの動画の作り方。カットは変えていなければこれに従う。 */
+  video_engine: VideoEngine;
+  /** 新しく追加するカットの長さ（秒）。 */
+  shot_duration_seconds: number;
   created_at: string;
   updated_at: string;
 }
+/** カットの長さ（秒）の上限。 */
+export const SHOT_DURATION_SECONDS_MAX = 30;
 /** シーンの切り替わりにかける効果。none=そのままつなぐ / fade=暗転。 */
 export type SceneTransition = "none" | "fade";
 /** シーンごとの指定。project=作品の設定に従う。 */
@@ -509,6 +515,10 @@ export interface Shot {
   has_custom_end_frame: boolean;
   /** 次のシーンの静止画を着地の絵にする指定。 */
   land_on_next_scene: boolean;
+  /** このカットだけ変えた作り方。空なら作品の作り方に従う。 */
+  video_engine: VideoEngine | "";
+  /** このカットを実際に作る作り方（カットの指定、無ければ作品の作り方）。 */
+  engine: VideoEngine;
   /** このカットがシーンの最後か。次のシーンの静止画へ着地できるのは最後のカットだけ。 */
   is_last_in_scene: boolean;
   /** 着地の絵が実際にどこから来るか（着地を固定できるのは MiniMax H3 だけ）。 */
@@ -543,8 +553,8 @@ export interface Shot {
 export type VideoEngine = "wan22" | "minimax_h3";
 
 export const VIDEO_ENGINES: { id: VideoEngine; label: string; note: string }[] = [
-  { id: "wan22", label: "Wan 2.2（映像のみ）", note: "16fpsで約5秒" },
-  { id: "minimax_h3", label: "MiniMax H3（音声付き）", note: "音声も一緒に生成・24fpsで約5秒" },
+  { id: "wan22", label: "Wan 2.2（映像のみ）", note: "映像だけを16fpsで作ります" },
+  { id: "minimax_h3", label: "MiniMax H3（音声付き）", note: "音声も一緒に、24fpsで作ります" },
 ];
 
 export interface Job {
@@ -930,6 +940,8 @@ export const createProject = (input: {
   name: string;
   description?: string;
   illustration_style?: string;
+  video_engine?: VideoEngine;
+  shot_duration_seconds?: number;
 }) =>
   apiSend<Project>("/api/v1/projects", "POST", input, "プロジェクトを作成できませんでした");
 export const updateProject = (
@@ -941,6 +953,8 @@ export const updateProject = (
     scene_transition?: SceneTransition;
     scene_transition_seconds?: number;
     scene_transition_edges?: boolean;
+    video_engine?: VideoEngine;
+    shot_duration_seconds?: number;
   },
 ) => apiSend<Project>(`/api/v1/projects/${projectId}`, "PATCH", input, "作品設定を更新できませんでした");
 export const deleteProject = (projectId: string) =>
@@ -1188,6 +1202,14 @@ export const composeStillImage = (
   },
 ) =>
   apiSend<{ still_image: StillImage; job_id: string }>(`/api/v1/still-images/${stillImageId}/compose`, "POST", input, "合成を開始できませんでした");
+/** 同じ背景・人物・指定の静止画を、元のすぐ後ろに作る（画像とカットは引き継がない）。 */
+export const duplicateStillImage = (stillImageId: string) =>
+  apiSend<StillImage>(
+    `/api/v1/still-images/${stillImageId}/duplicate`,
+    "POST",
+    {},
+    "静止画を複製できませんでした",
+  );
 export const updateStillImage = (
   stillImageId: string,
   input: {
@@ -1231,6 +1253,8 @@ export interface ShotFields {
   timeline_mode?: TimelineMode;
   note?: string;
   duration_seconds?: number;
+  /** このカットだけ作り方を変える。空にすると作品の作り方に戻る。 */
+  video_engine?: VideoEngine | "";
 }
 export const createShot = (stillImageId: string, input: ShotFields) =>
   apiSend<Shot>(`/api/v1/still-images/${stillImageId}/shots`, "POST", input, "カットを作成できませんでした");
@@ -1249,6 +1273,20 @@ export const generateShotVideo = (
     engine?: VideoEngine;
   },
 ) => apiSend<{ shot: Shot; job_id: string }>(`/api/v1/shots/${shotId}/generate-video`, "POST", input, "動画生成を開始できませんでした");
+/** このシーンの動画の無いカットを、並び順に1本ずつ作る（前のカットが出来てから次を始める）。 */
+export const generatePendingShots = (stillImageId: string) =>
+  apiSend<{ job_id: string }>(
+    `/api/v1/still-images/${stillImageId}/shots/generate-pending`,
+    "POST",
+    {},
+    "カットを順に作り始められませんでした",
+  );
+/** このシーンで、未生成のカットを順に作る処理が動いていればそのジョブ。 */
+export const getPendingShotsJob = (stillImageId: string) =>
+  apiGet<{ job_id: string | null }>(
+    `/api/v1/still-images/${stillImageId}/shots/generate-pending`,
+    "カットの生成の状態を確認できませんでした",
+  );
 export const deleteShot = (shotId: string) =>
   apiDelete(`/api/v1/shots/${shotId}`, "カットを削除できませんでした");
 
@@ -1359,6 +1397,15 @@ export interface ProjectExportStatus {
   size_bytes: number;
   /** いまのカット動画のfps（重複なし・小さい順）。作り方を混ぜると複数になる。読めなければ空。 */
   cut_fps: number[];
+  /** 動画の無いカット（書き出しでは飛ばす）。物語順。 */
+  missing_shots: {
+    still_image_id: string;
+    still_image_ordinal: number;
+    still_image_name: string;
+    shot_ordinal: number;
+  }[];
+  /** 書き出したあとに作り直したカットがあるか。 */
+  outdated: boolean;
 }
 export const getProjectExport = (projectId: string) =>
   apiGet<ProjectExportStatus>(

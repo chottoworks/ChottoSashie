@@ -25,6 +25,8 @@ def _to_project(row: Row) -> ProjectRead:
         scene_transition=row["scene_transition"],
         scene_transition_seconds=row["scene_transition_seconds"],
         scene_transition_edges=bool(row["scene_transition_edges"]),
+        video_engine=row["video_engine"],
+        shot_duration_seconds=row["shot_duration_seconds"],
         created_at=row["created_at"],
         updated_at=row["updated_at"],
     )
@@ -41,14 +43,17 @@ class ProjectRepository:
             connection.execute(
                 """
                 INSERT INTO projects(
-                    id, name, description, illustration_style, created_at, updated_at
-                ) VALUES (?, ?, ?, ?, ?, ?)
+                    id, name, description, illustration_style, video_engine,
+                    shot_duration_seconds, created_at, updated_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     project_id,
                     request.name,
                     request.description,
                     request.illustration_style,
+                    request.video_engine,
+                    request.shot_duration_seconds,
                     timestamp,
                     timestamp,
                 ),
@@ -56,7 +61,7 @@ class ProjectRepository:
         return self.get(project_id)
 
     def update(self, project_id: str, request: ProjectUpdate) -> ProjectRead:
-        """作品名・説明・画風・書き出しの切り替え効果を更新する。画風は次に作る候補・参照画像から反映される。"""
+        """作品名・説明・画風・動画の作り方・新しいカットの長さ・書き出しの切り替え効果を更新する。画風は次に作る候補・参照画像から反映される。"""
         current = self.get(project_id)
         updates = request.model_dump(exclude_unset=True)
         updates = {key: value for key, value in updates.items() if value is not None}

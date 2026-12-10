@@ -5,6 +5,8 @@ export function useJobRunner() {
   const [running, setRunning] = useState(false);
   const [progress, setProgress] = useState(0);
   const [message, setMessage] = useState("");
+  // 実行中のジョブが途中で書く結果（順に作る処理の「何件済んだか」など）。
+  const [result, setResult] = useState<Record<string, unknown> | null>(null);
   // 中止できるように、実行中のジョブIDを持つ。
   const [jobId, setJobId] = useState<string | null>(null);
   const [cancelling, setCancelling] = useState(false);
@@ -27,12 +29,14 @@ export function useJobRunner() {
       setRunning(true);
       setProgress(0);
       setMessage(initialMessage);
+      setResult(null);
       setError(null);
       try {
         const job_id = await start();
         setJobId(job_id);
         const job = await api.pollJob(job_id, (j) => {
           setProgress(j.progress);
+          setResult(j.result ?? null);
           // 順番待ちの間は、ジョブにまだ言葉が無い。待っていることをその場で分かるようにする。
           setMessage(j.state === "queued" ? "順番待ちです。ComfyUIの準備と前の処理が終わると始まります" : j.message ?? "");
         });
@@ -99,7 +103,7 @@ export function useJobRunner() {
     [cancelling, jobId],
   );
 
-  return { running, progress, message, run, attach, cancel, cancelling, jobId, activeKey };
+  return { running, progress, message, result, run, attach, cancel, cancelling, jobId, activeKey };
 }
 
 /** 記録に残っている処理と、その処理の進捗を出す場所（カードのキー）。 */

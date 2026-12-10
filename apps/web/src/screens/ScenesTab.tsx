@@ -2,13 +2,16 @@ import { useCallback, useEffect, useState } from "react";
 import * as api from "../api";
 import type { Project, StillImage } from "../api";
 import { useLightbox } from "../Lightbox";
-import { useMissingModelNote, useRememberedSetting } from "../preferences";
+import { useMissingModelNote } from "../preferences";
 import { useDeletion } from "../useDeletion";
 import { FoldFilter, FoldRow, FoldToolbar, useFoldList } from "../fold";
 import { useJobRunner, useProgressByItem, useResumeJob } from "../jobs";
-import { StatusPill } from "../parts";
+import { Progress, StatusPill } from "../parts";
 import { ScenePerson, ShotCard } from "./ShotCard";
 import { characterNames } from "./StillImagesTab";
+
+// 「未生成のカットを順に作る」の進み具合を出す場所。カットのidと重ならない。
+const SCENE_BATCH_KEY = "__scene__";
 
 /** 1枚の静止画から作るカットの一覧。動画を作る作品だけで使う。 */
 function SceneCutsCard({
@@ -37,13 +40,17 @@ function SceneCutsCard({
   const [shots, setShots] = useState<api.Shot[]>([]);
   // 追加したばかりのカット。その動きの指示の欄へ移って、続けて書けるようにする。
   const [addedShotId, setAddedShotId] = useState<string | null>(null);
-  // 動画生成に使うモデル。選び直すとそれが次回からの既定になる
-  // （H3で作ると決めた人に、毎回選び直させない）。
-  const [engine, setEngine] = useRememberedSetting("video_engine");
+  // 動画の作り方は作品で決める（1つの作品の中で変えることはまれ）。カットごとに変えたい
+  // ときは、カットの設定の奥で変える。
+  const engine = project.video_engine;
+  const engineLabel = api.VIDEO_ENGINES.find((option) => option.id === engine)?.label ?? engine;
   const engineNote = useMissingModelNote(
     "video_engine",
     Object.fromEntries(api.VIDEO_ENGINES.map((option) => [option.id, option.label])),
+    engine,
   );
+  // このシーンで動いている「未生成のカットを順に作る」処理。読む前は undefined。
+  const [batchJobId, setBatchJobId] = useState<string | null | undefined>(undefined);
   const [error, setError] = useState<string | null>(null);
   const video = useJobRunner();
   useEffect(() => {
@@ -55,6 +62,7 @@ function SceneCutsCard({
   const reloadShots = useCallback(async () => {
     try {
       setShots(await api.listShots(stillImage.id));
+      setBatchJobId((await api.getPendingShotsJob(stillImage.id)).job_id);
       await onShotsChanged();
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
@@ -68,11 +76,25 @@ function SceneCutsCard({
   // 開いたとき、このシーンのカットの動画が生成中・順番待ちなら、その進み具合を追い直す。
   // 押した画面を離れても（静止画の合成を見に行くなど）、処理は続いている。
   // カットが無いうちは、まだ読んでいないのと同じ扱いにする（足したカットに処理は無い）。
+  // 「未生成のカットを順に作る」が動いていれば、そちらを先に追い直す（その中で作っている
+  // カットの進み具合も、まとめてここに出る）。
   useResumeJob(
-    shots.length > 0 ? shots.map((shot) => ({ jobId: shot.video_job_id, key: shot.id })) : null,
+    shots.length > 0 && batchJobId !== undefined
+      ? [
+          { jobId: batchJobId, key: SCENE_BATCH_KEY },
+          ...shots.map((shot) => ({ jobId: shot.video_job_id, key: shot.id })),
+        ]
+      : null,
     (jobId, key) => void video.attach(jobId, reloadShots, setError, key),
     setError,
   );
+  const batchRunning = video.activeKey === SCENE_BATCH_KEY;
+  // 順に作っている間は、1本できるたびに読み直して、出来たカットの動画をその場に出す。
+  const batchDone = batchRunning ? Number(video.result?.done ?? 0) : 0;
+  useEffect(() => {
+    if (batchDone > 0) void reloadShots();
+  }, [batchDone, reloadShots]);
+  const pendingCount = shots.filter((shot) => !shot.has_video).length;
 
   // 名前とカットの数は一覧の行に出ているので、ここには中身だけを置く。
   return (
@@ -97,45 +119,53 @@ function SceneCutsCard({
         </div>
       )}
 
-      <div className="vs-field vs-mt-12">
-        <label>動画の作り方</label>
-        <select
-          className="vs-select"
-          value={engine}
-          onChange={(e) => setEngine(e.target.value as api.VideoEngine)}
+      <p className="vs-muted vs-mt-12">
+        動画の作り方: {engineLabel}（作品の設定）
+      </p>
+      {engineNote && <div className="vs-note warn">{engineNote}</div>}
+      <div className="vs-row">
+        {/* 指示はカットの設定にまとめて書く。追加の前に書く欄を別に持つと、同じ指示の書き場所が2つになる。 */}
+        <button
+          className="vs-btn ghost"
+          onClick={() => void (async () => {
+            try {
+              const created = await api.createShot(stillImage.id, {});
+              setAddedShotId(created.id);
+              await reloadShots();
+            } catch (e) {
+              setError(e instanceof Error ? e.message : String(e));
+            }
+          })()}
         >
-          {api.VIDEO_ENGINES.map((option) => (
-            <option key={option.id} value={option.id}>
-              {option.label}
-            </option>
-          ))}
-        </select>
-        <div className="vs-muted">
-          {api.VIDEO_ENGINES.find((option) => option.id === engine)?.note}
-        </div>
-        {engineNote && <div className="vs-note warn">{engineNote}</div>}
+          カットを追加
+        </button>
+        {/* 前のカットが出来てから次を始めるので、どのカットも前のカットの続きから始まる。 */}
+        {pendingCount > 0 && (
+          <button
+            className="vs-btn ghost"
+            disabled={video.running || !stillImage.has_image}
+            onClick={() =>
+              void video.run(
+                () => api.generatePendingShots(stillImage.id),
+                reloadShots,
+                setError,
+                SCENE_BATCH_KEY,
+              )
+            }
+          >
+            未生成のカットを順に作る（{pendingCount}件）
+          </button>
+        )}
       </div>
-      {/* 指示はカットの設定にまとめて書く。追加の前に書く欄を別に持つと、同じ指示の書き場所が2つになる。 */}
-      <button
-        className="vs-btn ghost"
-        onClick={() => void (async () => {
-          try {
-            const created = await api.createShot(stillImage.id, {});
-            setAddedShotId(created.id);
-            await reloadShots();
-          } catch (e) {
-            setError(e instanceof Error ? e.message : String(e));
-          }
-        })()}
-      >
-        カットを追加
-      </button>
+      {batchRunning && (
+        <Progress value={video.progress} label={video.message} runner={video} setError={setError} />
+      )}
 
       {shots.map((shot) => (
         <ShotCard
           key={shot.id}
           shot={shot}
-          engine={engine}
+          sceneBatchRunning={batchRunning}
           stillImage={stillImage}
           projectName={projectName}
           reload={reloadShots}

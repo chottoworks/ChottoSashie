@@ -20,6 +20,7 @@ from .schemas import (
     ShotSpeechLine,
     ShotSpeechLineRead,
     ShotUpdate,
+    VideoEngine,
 )
 
 
@@ -56,6 +57,38 @@ class ShotBeatNotFoundError(KeyError):
 
 def _now() -> str:
     return datetime.now(UTC).isoformat()
+
+
+def effective_video_engine(database: Database, shot_id: str) -> VideoEngine:
+    """カットを実際に作る作り方。カットで変えていなければ作品の作り方に従う。"""
+    with database.connect() as connection:
+        row = connection.execute(
+            """
+            SELECT shots.video_engine AS shot_engine, projects.video_engine AS project_engine
+            FROM shots
+            JOIN still_images ON still_images.id = shots.still_image_id
+            JOIN projects ON projects.id = still_images.project_id
+            WHERE shots.id = ?
+            """,
+            (shot_id,),
+        ).fetchone()
+    if row is None:
+        raise ShotNotFoundError(shot_id)
+    return row["shot_engine"] or row["project_engine"]
+
+
+def _project_shot_duration(database: Database, still_image_id: str) -> float:
+    """作品の「新しいカットの長さ」。"""
+    with database.connect() as connection:
+        row = connection.execute(
+            """
+            SELECT projects.shot_duration_seconds AS seconds FROM still_images
+            JOIN projects ON projects.id = still_images.project_id
+            WHERE still_images.id = ?
+            """,
+            (still_image_id,),
+        ).fetchone()
+    return float(row["seconds"]) if row else 5.0
 
 
 def _with_readiness(database: Database, shot: ShotRead, row: Row) -> ShotRead:
@@ -100,6 +133,7 @@ def _with_readiness(database: Database, shot: ShotRead, row: Row) -> ShotRead:
             "end_frame_source": end_frame_source,
             "end_frame_version": end_frame_version,
             "end_frame_blocked_reason": end_frame_reason,
+            "engine": effective_video_engine(database, shot.id),
             "has_prompt": bool(stored),
             "prompt_is_stale": stale,
             "prompt_edit_mode": edit_mode,
@@ -212,6 +246,7 @@ def _to_shot(row: Row) -> ShotRead:
         has_custom_start_frame=_exists(row["custom_start_frame_path"]),
         has_custom_end_frame=_exists(row["custom_end_frame_path"]),
         land_on_next_scene=bool(row["land_on_next_scene"]),
+        video_engine=row["video_engine"],
         video_job_id=row["video_job_id"],
         has_video=_exists(row["output_video_path"]),
         video_format=_video_format(row["output_video_path"]),
@@ -434,6 +469,11 @@ class ShotRepository:
 
     def create(self, still_image_id: str, request: ShotCreate) -> ShotRead:
         StillImageRepository(self.database).get(still_image_id)
+        duration = (
+            request.duration_seconds
+            if request.duration_seconds is not None
+            else _project_shot_duration(self.database, still_image_id)
+        )
         shot_id = str(uuid4())
         timestamp = _now()
         with self.database.connect() as connection:
@@ -460,7 +500,7 @@ class ShotRepository:
                     request.composition_prompt,
                     request.timeline_mode,
                     request.note,
-                    request.duration_seconds,
+                    duration,
                     timestamp,
                     timestamp,
                 ),
@@ -498,9 +538,12 @@ class ShotRepository:
             "timeline_mode",
             "note",
             "duration_seconds",
+            "video_engine",
         }
         if not set(updates).issubset(allowed):
             raise ValueError("更新対象に許可されていない項目があります")
+        if "video_engine" in updates and updates["video_engine"] is None:
+            updates.pop("video_engine")
         if updates.get("land_on_next_scene") is None:
             updates.pop("land_on_next_scene", None)
         elif updates["land_on_next_scene"]:
@@ -517,7 +560,8 @@ class ShotRepository:
             return current
         # 文を直接書き直している間は、その文のもとになる指示を変えさせない
         # （変えても文へ反映されず、画面の指示と実際に送る文が食い違う）。
-        if current.prompt_edit_mode and set(updates) & PROMPT_SOURCE_FIELDS:
+        # 作り方を変えると文の形が変わるので、書き直した文は使えなくなる。
+        if current.prompt_edit_mode and set(updates) & (PROMPT_SOURCE_FIELDS | {"video_engine"}):
             raise ShotPromptLockedError(
                 "生成に使う文を直接書き直している間は、指示を変えられません"
             )

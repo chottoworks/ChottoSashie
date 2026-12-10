@@ -86,6 +86,7 @@ export function ExportTab({
         <p className="vs-muted">
           大きさの違うカットが混ざるとき（Wan 2.2 と MiniMax H3 を混ぜたときなど）は、
           いちばん大きいカットに合わせて拡大し、縦横比の違う分は上下か左右に黒い帯を付けます。絵は切れません。
+          音声の無いカット（Wan 2.2）の間は無音になります。
         </p>
         {status?.ffmpeg_available && <div className="vs-ok">書き出せます</div>}
         {/* 押せないままにせず、どこへ行けば揃うかを出す（用意はセットアップで行う）。 */}
@@ -166,6 +167,23 @@ export function ExportTab({
           />{" "}
           動画の始まりと終わりも暗転にする
         </label>
+        {/* 動画の無いカットは飛ばして繋ぐ。書き出す前に、どのカットが抜けるかを出す。 */}
+        {exported && exported.missing_shots.length > 0 && (
+          <div className="vs-note warn vs-mt-12">
+            <strong>動画の無いカットが{exported.missing_shots.length}件あります</strong>
+            <div>このまま書き出すと、これらのカットを飛ばしてつなぎます。</div>
+            <ul className="vs-missing-shots">
+              {exported.missing_shots.map((missing) => (
+                <li key={`${missing.still_image_id}-${missing.shot_ordinal}`}>
+                  {`シーン #${missing.still_image_ordinal}「${missing.still_image_name || "無題"}」のカット #${missing.shot_ordinal}`}
+                </li>
+              ))}
+            </ul>
+            <div className="vs-muted">
+              「シーン・カット」の画面で、そのシーンの「未生成のカットを順に作る」から作れます。
+            </div>
+          </div>
+        )}
         <div className="vs-row vs-mt-12">
           <button
             className="vs-btn"
@@ -198,16 +216,22 @@ export function ExportTab({
         {exported?.exists && !result && (
           <div className="vs-muted vs-mt-8">
             書き出した動画があります（{formatBytes(exported.size_bytes)}）。
-            カットを作り直したときや、シーンの切り替えを変えたときは、書き出し直してください。
+            シーンの切り替えを変えたときは、書き出し直してください。
           </div>
         )}
-        {/* 音が入るのは全カットが音声付き（MiniMax H3）のときだけ。 */}
+        {/* 書き出したあとに作り直したカットがあれば、書き出した動画はもう古い。 */}
+        {exported?.exists && exported.outdated && (
+          <div className="vs-warn vs-block-reason">
+            書き出したあとに作り直したカットがあります。反映するには書き出し直してください。
+          </div>
+        )}
+        {/* 音声付き（MiniMax H3）のカットが1本でもあれば音が入る。 */}
         {result && (
           <div className="vs-muted vs-mt-8">
             {result.shot_count}カットを{result.fps} fps・
             {result.audio_included
               ? "音声付きで書き出しました。"
-              : "音声なしで書き出しました（音を入れるには全カットをMiniMax H3で作ります）。"}
+              : "音声なしで書き出しました（音声付きのカットがありません）。"}
           </div>
         )}
         {saved && <p className="vs-ok vs-mt-8">「{saved}」を保存しました。</p>}

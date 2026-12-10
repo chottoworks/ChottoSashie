@@ -20,6 +20,7 @@ from PIL import Image
 from chotto_sashie_shared.ffmpeg_provision import locate_ffmpeg
 
 from .database import Database
+from .schemas import MissingShot
 from .settings import settings
 
 
@@ -262,6 +263,45 @@ def list_project_scenes(database: Database, project_id: str) -> list[ExportScene
     return scenes
 
 
+def list_missing_shots(database: Database, project_id: str) -> list[MissingShot]:
+    """動画の無いカットを物語順に返す。書き出しはこれらを飛ばすので、押す前に知らせる。
+
+    カットの動画も、分割で作った区間動画も無いカットを数える（書き出しが並べるものと同じ）。
+    """
+    with database.connect() as connection:
+        rows = connection.execute(
+            """
+            SELECT shots.id, shots.ordinal AS shot_ordinal, shots.output_video_path AS path,
+                   still_images.id AS still_image_id, still_images.ordinal AS still_ordinal,
+                   still_images.name AS still_name
+            FROM shots JOIN still_images ON still_images.id = shots.still_image_id
+            WHERE still_images.project_id = ?
+            ORDER BY still_images.ordinal, shots.ordinal
+            """,
+            (project_id,),
+        ).fetchall()
+        missing: list[MissingShot] = []
+        for row in rows:
+            if row["path"] and Path(row["path"]).is_file():
+                continue
+            segments = connection.execute(
+                "SELECT segment_video_path AS path FROM shot_beats "
+                "WHERE shot_id = ? AND segment_video_path != ''",
+                (row["id"],),
+            ).fetchall()
+            if any(Path(segment["path"]).is_file() for segment in segments):
+                continue
+            missing.append(
+                MissingShot(
+                    still_image_id=row["still_image_id"],
+                    still_image_ordinal=row["still_ordinal"],
+                    still_image_name=row["still_name"] or "",
+                    shot_ordinal=row["shot_ordinal"],
+                )
+            )
+    return missing
+
+
 def list_project_shot_videos(database: Database, project_id: str) -> list[Path]:
     """プロジェクト内の生成済みカット動画を、物語順（静止画→カット→ビート）で返す。"""
     return [video for scene in list_project_scenes(database, project_id) for video in scene.videos]
@@ -355,6 +395,8 @@ def export_frame_size(sizes: list[tuple[int, int]]) -> tuple[int, int]:
 # 書き出しも同じ細かさで作り直す。指定しないと x264 の既定（23）になり、カットより粗く
 # 圧縮し直して、模様や髪の筋などの細部が失われる。
 EXPORT_CRF = 18
+# 書き出しの音声のサンプリング周波数。カットごとに違っても、ここへそろえてから繋ぐ。
+EXPORT_AUDIO_RATE = 48000
 
 
 def _fade_filters(name: str, fade: ClipFade, duration: float | None) -> list[str]:
@@ -388,8 +430,9 @@ def concat_videos(
     （`export_frame_size`）へ縦横比を保って拡大・縮小し、縦横比の違う分は黒い余白で
     埋めてから繋ぐ。絵を切り落とさないため、余白を付ける側を選ぶ。
 
-    音声は全カットが持っているときだけ残す。無音のカットが混ざると concat が
-    そろわないため、その場合は映像だけを繋ぐ（音声のあるカットを作り直せば残る）。
+    音声は1本でも持つカットがあれば残す。音声の無いカット（Wan 2.2）には、その長さの
+    無音を当ててから繋ぐ（concat は全入力に音声がそろっていないと繋げないため）。
+    作り方を混ぜた作品で、音声付きのカットの音まで消さないようにする。
 
     `fades` は入力1本ずつの暗転（`plan_scene_fades`）。黒へ落とす時刻を決めるために
     その動画の長さを読み、音声を残すときは音も同じ時刻・秒数で消して戻す。
@@ -409,7 +452,8 @@ def concat_videos(
     width, height = export_frame_size(sizes)
 
     ffprobe = find_ffprobe(ffmpeg_path)
-    with_audio = all(has_audio_stream(video, ffprobe) for video in inputs)
+    has_audio = [has_audio_stream(video, ffprobe) for video in inputs]
+    with_audio = any(has_audio)
 
     output.parent.mkdir(parents=True, exist_ok=True)
     command = [ffmpeg_path, "-y"]
@@ -421,12 +465,17 @@ def concat_videos(
         f"pad={width}:{height}:(ow-iw)/2:(oh-ih)/2:black,setsar=1"
     )
     durations: list[float | None] = []
-    for number, (video, fade) in enumerate(zip(inputs, fades, strict=True), start=1):
+    for number, (video, fade, audio) in enumerate(
+        zip(inputs, fades, has_audio, strict=True), start=1
+    ):
         duration = None
         if fade.fade_in > 0 or fade.fade_out > 0:
             duration = video_duration(video, ffmpeg_path)
             if duration is None:
                 raise ExportError(f"{number}本目のカット動画の長さを読み取れませんでした")
+        elif with_audio and not audio:
+            # 無音を当てる長さ。読めなくても、concat が映像の長さまで無音で埋める。
+            duration = video_duration(video, ffmpeg_path)
         durations.append(duration)
     chains = [
         f"[{index}:v]" + ",".join([fit, *_fade_filters("fade", fade, duration)]) + f"[v{index}]"
@@ -434,13 +483,25 @@ def concat_videos(
     ]
     audio_sources: list[str] = []
     if with_audio:
-        for index, (fade, duration) in enumerate(zip(fades, durations, strict=True)):
+        for index, (fade, duration, audio) in enumerate(
+            zip(fades, durations, has_audio, strict=True)
+        ):
+            # 音声の形（サンプリング周波数・チャンネル）をそろえてから繋ぐ。
+            normalize = [f"aresample={EXPORT_AUDIO_RATE}", "aformat=channel_layouts=stereo"]
             audio_fades = _fade_filters("afade", fade, duration)
-            if audio_fades:
-                chains.append(f"[{index}:a]" + ",".join(audio_fades) + f"[a{index}]")
-                audio_sources.append(f"[a{index}]")
+            if audio:
+                source = f"[{index}:a]"
             else:
-                audio_sources.append(f"[{index}:a]")
+                # 音声の無いカットには、その長さの無音を当てる。長さが読めないときは短い無音を
+                # 当てておけば、concat が映像の長さまで無音で埋める（最後のカットを除く）。
+                silence = duration if duration is not None else 0.05
+                source = (
+                    f"anullsrc=r={EXPORT_AUDIO_RATE}:cl=stereo,atrim=duration={silence:.3f},"
+                )
+                normalize = ["aformat=channel_layouts=stereo"]
+                audio_fades = []
+            chains.append(f"{source}" + ",".join([*normalize, *audio_fades]) + f"[a{index}]")
+            audio_sources.append(f"[a{index}]")
     fitted = ";".join(chains)
     if with_audio:
         concat_source = "".join(f"[v{index}]{audio}" for index, audio in enumerate(audio_sources))

@@ -228,6 +228,10 @@ export function StillImagesTab({ projectId, projectName }: { projectId: string; 
                   characters={characters}
                   backgrounds={backgrounds}
                   onChanged={reload}
+                  onDuplicated={async (id) => {
+                    await reload();
+                    fold.open(id, { always: true });
+                  }}
                   onEnlarge={() => {
                     const shown = stillImages.filter((item) => item.has_image);
                     stillImageLightbox.openGallery(
