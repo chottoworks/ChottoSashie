@@ -289,7 +289,7 @@ from .translation import (
     translate_once,
     translation_workflow_path,
 )
-from .video_frames import extract_last_frame
+from .video_frames import extract_last_frame, fit_frame_to_canvas
 import shutil
 from .schemas import (
     AssetCreate,
@@ -1383,6 +1383,33 @@ async def _upload_local_image(
         guess_content_type(image_path),
         uploaded,
     )
+
+
+async def _upload_video_frame(
+    client: ComfyClient,
+    image_path: Path,
+    name: str,
+    uploaded: list[str],
+    request: ShotGenerateRequest,
+) -> str:
+    """カットの起点・着地の絵を、動画の大きさへ合わせてからComfyUIへ送る。
+
+    起点と着地をノード任せにすると、MiniMax H3 では起点は引き伸ばし、着地は切り抜きに
+    なり、同じ静止画でも写り方が食い違う（`fit_frame_to_canvas`）。ここで同じ切り抜きに
+    そろえてから送る。大きさが合っている絵（前のカットの最終フレームなど）はそのまま送る。
+    Wan 2.2 の i2v は自分で中央を切り抜くので、元の画像のまま送る。
+    """
+    data = image_path.read_bytes()
+    fitted = (
+        fit_frame_to_canvas(data, request.width, request.height)
+        if request.engine == "minimax_h3"
+        else None
+    )
+    if fitted is None:
+        return await _upload_image_bytes(
+            client, data, f"{name}{image_path.suffix}", guess_content_type(image_path), uploaded
+        )
+    return await _upload_image_bytes(client, fitted, f"{name}.png", "image/png", uploaded)
 
 
 async def _upload_image_bytes(
@@ -3637,11 +3664,21 @@ async def _run_split_shot_video(
         beat_end = end_frame if index == total - 1 else None
         length = frames_for_seconds(request.engine, beat.duration_seconds)
         prompt = prompts[index]
-        start_name = await _upload_local_image(
-            client, current_start, f"{beat.id}-start", uploaded
+        start_name = await _upload_video_frame(
+            client,
+            current_start,
+            f"{beat.id}-start",
+            uploaded,
+            request,
         )
         end_name = (
-            await _upload_local_image(client, beat_end, f"{beat.id}-end", uploaded)
+            await _upload_video_frame(
+                client,
+                beat_end,
+                f"{beat.id}-end",
+                uploaded,
+                request,
+            )
             if beat_end is not None and request.engine == "minimax_h3"
             else ""
         )
@@ -4327,11 +4364,21 @@ async def _start_shot_video(shot_id: str, request: ShotGenerateRequest) -> ShotG
                 )
                 return
 
-            start_name = await _upload_local_image(
-                client, start_frame, f"{shot_id}-start", uploaded
+            start_name = await _upload_video_frame(
+                client,
+                start_frame,
+                f"{shot_id}-start",
+                uploaded,
+                request,
             )
             end_name = (
-                await _upload_local_image(client, end_frame, f"{shot_id}-end", uploaded)
+                await _upload_video_frame(
+                    client,
+                    end_frame,
+                    f"{shot_id}-end",
+                    uploaded,
+                    request,
+                )
                 if end_frame is not None
                 else ""
             )

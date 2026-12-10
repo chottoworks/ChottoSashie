@@ -475,8 +475,9 @@ def test_split_mode_chains_beats_through_their_last_frames(client: TestClient, f
     _generate(client, shot_id)
 
     starts = [item for item in fake_comfy["uploads"] if "-start" in item["filename"]]
-    # 1区間目は元の静止画、2区間目は1区間目の最終フレーム。
-    assert starts[0]["data"] == _TINY_PNG
+    # 1区間目は元の静止画（動画の大きさへ合わせたもの）、2区間目は1区間目の最終フレーム。
+    assert _color_of(starts[0]["data"]) == _color_of(_TINY_PNG)
+    assert starts[0]["data"] != starts[1]["data"]
     assert _color_of(starts[1]["data"]) == (10, 20, 30)
 
 
@@ -717,6 +718,42 @@ def test_last_shot_lands_on_the_next_scenes_still_image(client: TestClient, fake
     # 画面に出した1枚と同じ静止画が、動画の最後のコマの条件として渡る。
     assert fake_comfy["workflows"][0]["7"]["inputs"]["last_frame"] == ["17", 0]
     assert _color_of(_end_upload(fake_comfy)["data"]) == (200, 0, 0)
+
+
+def test_landing_and_the_next_scenes_first_shot_get_the_same_framing(
+    client: TestClient, fake_comfy: dict
+) -> None:
+    """着地の絵と、次のシーンの1カット目の起点は、同じ切り抜きで動画の大きさにそろえて渡す。
+
+    H3 のノードは起点を引き伸ばし、着地を切り抜くので、静止画（16:9）を
+    そのまま渡すと継ぎ目で絵が一瞬伸び縮みする。
+    """
+    still_image_id = _still_image(client)
+    second = _next_scene(client, still_image_id, None)
+    # 縦横比が動画（1344x768）と違う静止画。左右の端だけ色を変え、切り抜き方を見分ける。
+    picture = Image.new("RGB", (1280, 720), (0, 120, 0))
+    picture.paste((255, 0, 0), (0, 0, 8, 720))
+    buffer = io.BytesIO()
+    picture.save(buffer, format="PNG")
+    image_file = main._STILL_IMAGE_ROOT / f"{second}.png"
+    image_file.write_bytes(buffer.getvalue())
+    StillImageRepository(main.database).set_image(second, image_file, source_prompt="")
+    last_shot = client.post(f"/api/v1/still-images/{still_image_id}/shots", json={}).json()["id"]
+    _land_on_next_scene(client, last_shot)
+    next_first = client.post(f"/api/v1/still-images/{second}/shots", json={}).json()["id"]
+
+    _generate(client, last_shot)
+    landing = _end_upload(fake_comfy)["data"]
+    fake_comfy["uploads"].clear()
+    _generate(client, next_first)
+    opening = next(item for item in fake_comfy["uploads"] if "-start" in item["filename"])["data"]
+
+    assert landing == opening
+    with Image.open(io.BytesIO(landing)) as fitted:
+        # 動画の大きさへ合わせ済みなので、ノード側では伸び縮みも切り抜きも起きない。
+        assert fitted.size == (1344, 768)
+        # 縦横比を保って中央で切り抜く（左端の赤い帯は切り落とされ、引き伸ばされない）。
+        assert fitted.convert("RGB").getpixel((0, 384)) == (0, 120, 0)
 
 
 def test_landing_follows_the_order_and_the_recomposition_of_the_scenes(
