@@ -442,8 +442,8 @@ def test_cuts_of_different_sizes_are_joined_with_bars(tmp_path: Path) -> None:
 
     audio_included = concat_videos(_FFMPEG, [wan, h3], output, 24.0)
 
-    # 無音のカットが混ざるので音声は残らない。
-    assert audio_included is False
+    # 音声付きのカットがあるので音声は残す（無音のカットの間は無音で埋める）。
+    assert audio_included is True
     assert video_frame_size(_FFMPEG, output) == (1344, 768)
     first = folder / "先頭.png"
     _real_ffmpeg("-i", str(output), "-frames:v", "1", str(first))

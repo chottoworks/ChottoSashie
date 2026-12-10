@@ -113,9 +113,11 @@ export function missingModelNote(status: api.ModelChoiceStatus, label: string): 
 export function useMissingModelNote<K extends keyof api.Preferences>(
   key: K,
   labels: Record<string, string>,
+  /** 端末の設定ではなく、この値（作品の設定など）を確かめるとき。 */
+  chosen?: string,
 ): string | null {
   const { preferences, loaded } = usePreferences();
-  const value = String(preferences[key]);
+  const value = chosen ?? String(preferences[key]);
   const [status, setStatus] = useState<api.ModelChoiceStatus | null>(null);
 
   useEffect(() => {

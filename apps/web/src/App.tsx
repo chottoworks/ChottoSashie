@@ -5,6 +5,7 @@ import { EngineStatus } from "./EngineStatus";
 import { SettingsDialog } from "./SettingsDialog";
 import { SectionHead } from "./SectionHead";
 import { useDeletion } from "./useDeletion";
+import { useMissingModelNote, useRememberedSetting } from "./preferences";
 import { AssetsTab } from "./screens/AssetsTab";
 import { CharactersTab } from "./screens/CharactersTab";
 import { ExportTab } from "./screens/ExportTab";
@@ -148,6 +149,23 @@ export function App() {
   // 新しい作品のときは空から始め、同じ欄をそのまま作成に使う。
   const [name, setName] = useState("");
   const [style, setStyle] = useState("");
+  // 動画の作り方。新しい作品は、この端末で前に選んだ作り方（おすすめ設定を含む）から始める。
+  const [rememberedEngine, setRememberedEngine] = useRememberedSetting("video_engine");
+  const [engineDraft, setEngineDraft] = useState<api.VideoEngine | null>(null);
+  const videoEngine = engineDraft ?? selected?.video_engine ?? rememberedEngine;
+  const engineNote = useMissingModelNote(
+    "video_engine",
+    Object.fromEntries(api.VIDEO_ENGINES.map((option) => [option.id, option.label])),
+    videoEngine,
+  );
+  // 新しいカットの長さ（秒）。打っている途中の値も持てるよう文字で持つ。
+  const [shotSeconds, setShotSeconds] = useState("5");
+  const shotSecondsValue = Number(shotSeconds);
+  const shotSecondsValid =
+    shotSeconds.trim() !== "" &&
+    Number.isFinite(shotSecondsValue) &&
+    shotSecondsValue > 0 &&
+    shotSecondsValue <= api.SHOT_DURATION_SECONDS_MAX;
   const [saving, setSaving] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   // どの作業を開いているか。サイドバーのメニューと本文で共有する。
@@ -204,23 +222,30 @@ export function App() {
   /** 下の欄の内容を保存する。既存の作品なら更新、新しい作品なら作成して選ぶ。 */
   const saveProject = useCallback(async () => {
     const trimmedName = name.trim();
-    if (!trimmedName) return;
+    if (!trimmedName || !shotSecondsValid) return;
     setSaving(true);
     try {
+      const videoSettings = { video_engine: videoEngine, shot_duration_seconds: shotSecondsValue };
+      // 選んだ作り方は次に作る作品の初期値にもする（必要なモデルの確認もこの値で行う）。
+      if (videoEngine !== rememberedEngine) setRememberedEngine(videoEngine);
       if (selected) {
         const updated = await api.updateProject(selected.id, {
           name: trimmedName,
           illustration_style: style.trim(),
+          ...videoSettings,
         });
         setProjects((list) => list.map((p) => (p.id === updated.id ? updated : p)));
         setSelected(updated);
         // 保存した値（前後の空白を除いたもの）を欄に出し直す。
         setName(updated.name);
         setStyle(updated.illustration_style);
+        setEngineDraft(null);
+        setShotSeconds(String(updated.shot_duration_seconds));
       } else {
         const created = await api.createProject({
           name: trimmedName,
           illustration_style: style.trim(),
+          ...videoSettings,
         });
         setProjects(await api.listProjects());
         setSelected(created);
@@ -230,7 +255,16 @@ export function App() {
     } finally {
       setSaving(false);
     }
-  }, [name, selected, style]);
+  }, [
+    name,
+    selected,
+    style,
+    videoEngine,
+    rememberedEngine,
+    setRememberedEngine,
+    shotSecondsValue,
+    shotSecondsValid,
+  ]);
 
   useEffect(() => {
     void refreshSetupState();
@@ -250,6 +284,8 @@ export function App() {
     loadedProjectId.current = id;
     setName(selected?.name ?? "");
     setStyle(selected?.illustration_style ?? "");
+    setEngineDraft(null);
+    setShotSeconds(String(selected?.shot_duration_seconds ?? 5));
   }, [selected]);
 
   /** 作業の画面で変えた作品の設定を、一覧と選択中の作品へ反映する。 */
@@ -413,10 +449,54 @@ export function App() {
                   placeholder="例: 落ち着いた色合いのイラスト、やわらかな光、繊細な描き込み"
                 />
               </div>
+              {/* 動画の作り方は1つの作品の中ではまず変えないので、作品で決めておく。
+                  カットごとに変えたいときは、カットの設定の奥で変えられる。 */}
+              {videoEnabled && (
+                <div className="vs-project-video">
+                  <div className="vs-field">
+                    <label>動画の作り方</label>
+                    <select
+                      className="vs-select"
+                      value={videoEngine}
+                      onChange={(e) => setEngineDraft(e.target.value as api.VideoEngine)}
+                    >
+                      {api.VIDEO_ENGINES.map((option) => (
+                        <option key={option.id} value={option.id}>
+                          {option.label}
+                        </option>
+                      ))}
+                    </select>
+                    <span className="vs-muted">
+                      {`${api.VIDEO_ENGINES.find((option) => option.id === videoEngine)?.note}。この作品のカットはこの作り方で作ります。`}
+                    </span>
+                    {engineNote && <div className="vs-note warn">{engineNote}</div>}
+                  </div>
+                  <div className="vs-field">
+                    <label>新しいカットの長さ（秒）</label>
+                    <input
+                      className="vs-input vs-input-seconds"
+                      type="number"
+                      min={0.5}
+                      max={api.SHOT_DURATION_SECONDS_MAX}
+                      step={0.5}
+                      value={shotSeconds}
+                      onChange={(e) => setShotSeconds(e.target.value)}
+                    />
+                    <span className="vs-muted">
+                      カットを追加したときの長さです。カットごとに変えられます。
+                    </span>
+                    {!shotSecondsValid && (
+                      <div className="vs-warn vs-block-reason">
+                        0より大きく、{api.SHOT_DURATION_SECONDS_MAX}秒以下で入れてください。
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
               <div className="vs-row vs-project-actions">
                 <button
                   className="vs-btn"
-                  disabled={saving || !name.trim()}
+                  disabled={saving || !name.trim() || !shotSecondsValid}
                   onClick={() => void saveProject()}
                 >
                   {saving ? "保存中..." : selected ? "この内容で更新" : "この内容で作成"}

@@ -150,7 +150,7 @@ function SpeechLinesEditor({
  */
 export function ShotCard({
   shot,
-  engine,
+  sceneBatchRunning,
   stillImage,
   projectName,
   reload,
@@ -162,7 +162,8 @@ export function ShotCard({
   people,
 }: {
   shot: api.Shot;
-  engine: api.VideoEngine;
+  /** このシーンの未生成カットを順に作っている最中か（進み具合はシーンの側に出る）。 */
+  sceneBatchRunning: boolean;
   stillImage: StillImage;
   projectName: string;
   reload: () => Promise<void>;
@@ -195,6 +196,8 @@ export function ShotCard({
   const [prompt, setPrompt] = useState<api.ShotPromptState | null>(null);
   // 直接書き直している最中の文（区間ごと）。
   const [drafts, setDrafts] = useState<string[]>([]);
+  // 作り方は作品の設定に従う（このカットだけ変えていればそれ）。
+  const engine = shot.engine;
   const audio = engine === "minimax_h3";
   const busy = runner.running;
   const mine = runner.activeKey === shot.id;
@@ -320,6 +323,10 @@ export function ShotCard({
         <strong>カット #{shot.ordinal}</strong>
         <div className="vs-row">
           <span className="vs-pill">{formatSeconds(shot.total_seconds)}</span>
+          {/* 作品と違う作り方にしたカットだけ、見出しで分かるようにする。 */}
+          {shot.video_engine && (
+            <span className="vs-pill">{engineLabel(shot.video_engine)}</span>
+          )}
           <span className="vs-pill">{shot.has_video ? "動画あり" : "未生成"}</span>
           {/* このカット1本だけを使いたいこともある。作ったままの形で保存できるようにする。 */}
           {shot.has_video && (
@@ -609,6 +616,14 @@ export function ShotCard({
         {shot.beats.length === 0 && (
           <>
             <div className="vs-field">
+              <label>長さ（秒）</label>
+              <ShotSecondsInput
+                value={shot.duration_seconds}
+                disabled={locked}
+                onCommit={(seconds) => save({ duration_seconds: seconds })}
+              />
+            </div>
+            <div className="vs-field">
               <label>動き・カメラワークの指示</label>
               <textarea
                 ref={motionRef}
@@ -819,6 +834,12 @@ export function ShotCard({
           onSetEditMode={setEditMode}
           onSaveDrafts={saveDrafts}
         />
+        {/* 作り方は作品で決める。このカットだけ変えたいとき（特殊な場合）の口は小さく置く。 */}
+        <ShotEngineOverride
+          shot={shot}
+          disabled={busy || locked}
+          onChange={(value) => save({ video_engine: value })}
+        />
         {/* 作る・作り直すは設定の一番下に置く。指示を確かめてから押す流れにするため
             （出来上がったカットでは畳まれているので、開かないと押せない）。 */}
         <button
@@ -853,7 +874,7 @@ export function ShotCard({
 
       {/* 進捗と中止は、畳んでも見えるように折りたたみの外へ出す。 */}
       {mine && <Progress value={runner.progress} label={runner.message} runner={runner} setError={setError} />}
-      {busy && !mine && (
+      {busy && !mine && !sceneBatchRunning && (
         <div className="vs-muted vs-block-reason">
           他の生成が実行中です（GPUは1件ずつ使います）。終わるまでお待ちください。
         </div>
@@ -968,5 +989,90 @@ function ShotPromptPanel({
         </button>
       </div>
     </div>
+  );
+}
+
+function engineLabel(engine: api.VideoEngine): string {
+  return api.VIDEO_ENGINES.find((option) => option.id === engine)?.label ?? engine;
+}
+
+/**
+ * このカットだけ作り方を変える口。
+ *
+ * 1つの作品の中で作り方を変えることはまれなので、普段は畳んでおく。変えたカットでは開いておく。
+ */
+function ShotEngineOverride({
+  shot,
+  disabled,
+  onChange,
+}: {
+  shot: api.Shot;
+  disabled: boolean;
+  onChange: (value: api.VideoEngine | "") => void;
+}) {
+  return (
+    <details className="vs-collapse vs-shot-engine" open={Boolean(shot.video_engine)}>
+      <summary>このカットだけ作り方を変える</summary>
+      <select
+        className="vs-select"
+        disabled={disabled}
+        value={shot.video_engine}
+        onChange={(e) => onChange(e.target.value as api.VideoEngine | "")}
+      >
+        <option value="">作品の設定に従う</option>
+        {api.VIDEO_ENGINES.map((option) => (
+          <option key={option.id} value={option.id}>
+            {option.label}
+          </option>
+        ))}
+      </select>
+      {shot.video_engine === "wan22" && (
+        <div className="vs-muted">
+          Wan 2.2 のカットは音声を作りません。1本に書き出すと、このカットの間は無音になります。
+        </div>
+      )}
+    </details>
+  );
+}
+
+/**
+ * カットの長さの欄。打っている途中の値では保存せず、欄を離れたときに範囲内なら保存する。
+ * 範囲の外や空のまま離れたら、保存済みの値へ戻す。
+ */
+function ShotSecondsInput({
+  value,
+  disabled,
+  onCommit,
+}: {
+  value: number;
+  disabled: boolean;
+  onCommit: (seconds: number) => void;
+}) {
+  const [text, setText] = useState(String(value));
+  useEffect(() => setText(String(value)), [value]);
+  return (
+    <input
+      className="vs-input vs-input-seconds"
+      type="number"
+      min={0.5}
+      max={api.SHOT_DURATION_SECONDS_MAX}
+      step={0.5}
+      disabled={disabled}
+      value={text}
+      onChange={(e) => setText(e.target.value)}
+      onBlur={() => {
+        const seconds = Math.round(Number(text) * 10) / 10;
+        const valid =
+          text.trim() !== "" &&
+          Number.isFinite(seconds) &&
+          seconds > 0 &&
+          seconds <= api.SHOT_DURATION_SECONDS_MAX;
+        if (!valid || seconds === value) {
+          setText(String(value));
+          return;
+        }
+        onCommit(seconds);
+      }}
+    />
   );
 }

@@ -433,7 +433,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 .vs-fold-text > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .vs-fold-text strong { font-size: var(--font-size-lg); }
 .vs-fold-body { padding: 14px 20px 18px; }
-.vs-still-body-actions { display: flex; justify-content: flex-end; margin-bottom: var(--space-4); }
+.vs-still-body-actions { display: flex; justify-content: flex-end; gap: var(--space-8); margin-bottom: var(--space-4); }
 /* 選んでいる背景。名前だけでは見分けにくいので、選ぶ欄のすぐ下に絵の全体を出す。 */
 .vs-picked-background { max-width: 280px; margin-top: var(--space-6); aspect-ratio: auto; object-fit: contain; }
 /* シーン画面では起点の1枚を確認できれば足りるので、小さめに出す。 */
@@ -524,6 +524,9 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 .vs-project-style { margin-top: var(--space-12); }
 .vs-project-style .vs-row { margin-top: var(--space-6); }
 .vs-project-style input { max-width: 520px; }
+.vs-project-video { display: flex; flex-wrap: wrap; gap: var(--space-18); margin-top: var(--space-12); }
+.vs-project-video .vs-field { max-width: 360px; }
+.vs-input-seconds { width: 96px; }
 /* いま扱っている作品は、どの画面でも見えるようにしておく。 */
 .vs-project-context { display: flex; align-items: center; gap: var(--space-12); flex-wrap: wrap; margin-bottom: var(--space-14); padding: 8px 4px; border-bottom: 1px solid var(--color-track); }
 .vs-project-context strong { font-size: 22px; line-height: 1.3; }
@@ -719,3 +722,10 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 .vs-mb-14 { margin-bottom: var(--space-14) !important; }
 .vs-mb-18 { margin-bottom: var(--space-18) !important; }
 .vs-ml-8 { margin-left: var(--space-8) !important; }
+
+/* 書き出し前に知らせる、動画の無いカットの一覧 */
+.vs-missing-shots { margin: var(--space-6) 0; padding-left: var(--space-20); }
+
+/* カットの「このカットだけ作り方を変える」（普段は畳んでおく小さな口） */
+.vs-shot-engine { margin-top: var(--space-12); font-size: var(--font-size-sm); }
+.vs-shot-engine .vs-select { max-width: 280px; margin-top: var(--space-6); }

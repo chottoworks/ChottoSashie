@@ -149,6 +149,74 @@ class StillImageRepository:
             )
         return self.get(still_image_id)
 
+    def duplicate(self, still_image_id: str) -> StillImageRead:
+        """同じ背景・人物・指定で、新しい静止画を元のすぐ後ろに作る。
+
+        同じ場所・同じ顔ぶれで表情や立ち位置だけ違う1枚を続けて作るための入口。引き継ぐのは
+        背景・人物・使う立ち絵・人物ごとの指定と位置・作り方・切り替えの指定。合成した画像、
+        置いて合成するときの姿、カットは引き継がない（新しい静止画は未合成から始まる）。
+        """
+        new_id = str(uuid4())
+        timestamp = _now()
+        with self.database.connect() as connection:
+            connection.execute("BEGIN IMMEDIATE")
+            source = connection.execute(
+                "SELECT * FROM still_images WHERE id = ?", (still_image_id,)
+            ).fetchone()
+            if source is None:
+                raise StillImageNotFoundError(still_image_id)
+            project_id = source["project_id"]
+            top = connection.execute(
+                "SELECT COALESCE(MAX(ordinal), 0) AS top FROM still_images WHERE project_id = ?",
+                (project_id,),
+            ).fetchone()["top"]
+            # 後ろの静止画を1つずつずらす。番号は重ならない決まりなので、いったん今の最大より
+            # 後ろへ逃がしてから戻す（1件ずつ書き換えると、途中で番号がぶつかる）。
+            connection.execute(
+                "UPDATE still_images SET ordinal = ordinal + ? WHERE project_id = ? AND ordinal > ?",
+                (top, project_id, source["ordinal"]),
+            )
+            connection.execute(
+                "UPDATE still_images SET ordinal = ordinal - ? + 1 "
+                "WHERE project_id = ? AND ordinal > ?",
+                (top, project_id, top),
+            )
+            name = f"{source['name']}（複製）" if source["name"] else ""
+            connection.execute(
+                """
+                INSERT INTO still_images(
+                    id, project_id, ordinal, name, background_asset_id, character_ids_json,
+                    composition_method, scene_transition, scene_transition_seconds,
+                    created_at, updated_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    new_id,
+                    project_id,
+                    source["ordinal"] + 1,
+                    name,
+                    source["background_asset_id"],
+                    source["character_ids_json"],
+                    source["composition_method"],
+                    source["scene_transition"],
+                    source["scene_transition_seconds"],
+                    timestamp,
+                    timestamp,
+                ),
+            )
+            connection.execute(
+                """
+                INSERT INTO still_image_characters(
+                    still_image_id, character_id, figure_id, spec_json, layout_json,
+                    created_at, updated_at
+                )
+                SELECT ?, character_id, figure_id, spec_json, layout_json, ?, ?
+                FROM still_image_characters WHERE still_image_id = ?
+                """,
+                (new_id, timestamp, timestamp, still_image_id),
+            )
+        return self.get(new_id)
+
     def get(self, still_image_id: str) -> StillImageRead:
         with self.database.connect() as connection:
             row = connection.execute(

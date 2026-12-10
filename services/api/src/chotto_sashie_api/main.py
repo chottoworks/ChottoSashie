@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+import contextlib
 from collections.abc import Callable
 from datetime import UTC, datetime
 import json
@@ -236,6 +237,7 @@ from .exporting import (
     cut_frame_rates,
     export_root,
     find_ffmpeg,
+    list_missing_shots,
     list_project_scenes,
     list_project_shot_videos,
     plan_scene_fades,
@@ -370,6 +372,7 @@ from .schemas import (
     ShotFrameResult,
     ShotFrameTarget,
     ShotGenerateRequest,
+    ScenePendingVideoStatus,
     ShotGenerateResult,
     ShotPromptEdit,
     ShotPromptModeUpdate,
@@ -2607,6 +2610,19 @@ def get_still_image(still_image_id: str) -> StillImageRead:
         raise HTTPException(status_code=404, detail="静止画が見つかりません") from error
 
 
+@app.post(
+    "/api/v1/still-images/{still_image_id}/duplicate",
+    response_model=StillImageRead,
+    status_code=201,
+)
+def duplicate_still_image(still_image_id: str) -> StillImageRead:
+    """同じ背景・人物・指定の静止画を、元のすぐ後ろに作る（画像とカットは引き継がない）。"""
+    try:
+        return StillImageRepository(database).duplicate(still_image_id)
+    except StillImageNotFoundError as error:
+        raise HTTPException(status_code=404, detail="静止画が見つかりません") from error
+
+
 @app.patch("/api/v1/still-images/{still_image_id}", response_model=StillImageRead)
 def update_still_image(still_image_id: str, request: StillImageUpdate) -> StillImageRead:
     try:
@@ -4181,6 +4197,11 @@ async def generate_shot_video(
     request: ShotGenerateRequest,
     background_tasks: BackgroundTasks,
 ) -> ShotGenerateResult:
+    return await _start_shot_video(shot_id, request)
+
+
+async def _start_shot_video(shot_id: str, request: ShotGenerateRequest) -> ShotGenerateResult:
+    """カット1本の動画生成を順番待ちへ積む。起点はこの時点で決まる。"""
     shots = ShotRepository(database)
     shot = _get_shot(shot_id)
 
@@ -4356,6 +4377,166 @@ async def generate_shot_video(
     shots.set_start_frame(shot_id, start_frame)
     shot = shots.set_video_job(shot_id, job.id)
     return ShotGenerateResult(shot=shot, job_id=job.id)
+
+# --- シーンの未生成カットを順に作る ---
+
+# GPUは使わず、カット1本ずつの生成（generation.video.shot）を順に積んで見守るだけの処理。
+# 起点は前のカットの最終フレームから取るので、前のカットが出来上がってから次を積む
+# （まとめて積むと、起点を決める時点で前のカットがまだ無く、静止画から始まってしまう）。
+SCENE_VIDEO_JOB_KIND = "generation.video.scene"
+
+
+def _active_scene_video_job(still_image_id: str) -> str | None:
+    for job in jobs.list_active([SCENE_VIDEO_JOB_KIND]):
+        if job.payload.get("still_image_id") == still_image_id:
+            return job.id
+    return None
+
+
+def _pending_shots(still_image_id: str) -> list[ShotRead]:
+    return [shot for shot in ShotRepository(database).list(still_image_id) if not shot.has_video]
+
+
+def _scene_video_block_reason(shot: ShotRead) -> str:
+    """カットを生成へ進められない理由（進められるなら空）。カード上の判定と同じものを見る。"""
+    if not shot.can_generate_video:
+        return shot.video_blocked_reason
+    if shot.engine == "minimax_h3" and shot.end_frame_blocked_reason:
+        return shot.end_frame_blocked_reason
+    return ""
+
+
+@app.get(
+    "/api/v1/still-images/{still_image_id}/shots/generate-pending",
+    response_model=ScenePendingVideoStatus,
+)
+def get_scene_pending_video(still_image_id: str) -> ScenePendingVideoStatus:
+    """このシーンで、未生成のカットを順に作る処理が動いていればそのジョブを返す。"""
+    return ScenePendingVideoStatus(job_id=_active_scene_video_job(still_image_id))
+
+
+@app.post(
+    "/api/v1/still-images/{still_image_id}/shots/generate-pending",
+    response_model=ScenePendingVideoStatus,
+)
+async def generate_scene_pending_videos(still_image_id: str) -> ScenePendingVideoStatus:
+    """このシーンの動画の無いカットを、並び順に1本ずつ作る。
+
+    前のカットが出来上がってから次のカットを積むので、どのカットも前のカットの続きから
+    始まる。途中で作れなかったカットがあれば、そこで止めて理由を返す（後ろのカットは
+    その続きから始めたいので、飛ばして先へ進まない）。
+    """
+    try:
+        StillImageRepository(database).get(still_image_id)
+    except StillImageNotFoundError as error:
+        raise HTTPException(status_code=404, detail="静止画が見つかりません") from error
+    if _active_scene_video_job(still_image_id):
+        raise HTTPException(status_code=409, detail="このシーンのカットはすでに順に作っています")
+    pending = _pending_shots(still_image_id)
+    if not pending:
+        raise HTTPException(status_code=409, detail="動画の無いカットはありません")
+    reason = _scene_video_block_reason(pending[0])
+    if reason:
+        raise HTTPException(status_code=409, detail=f"カット #{pending[0].ordinal}: {reason}")
+    shot_ids = [shot.id for shot in pending]
+    job = jobs.create(
+        JobCreate(
+            kind=SCENE_VIDEO_JOB_KIND,
+            payload={"still_image_id": still_image_id, "shot_ids": shot_ids},
+        )
+    )
+    task = asyncio.create_task(_run_scene_pending_videos(job.id, shot_ids))
+    _scene_video_tasks.add(task)
+    task.add_done_callback(_scene_video_tasks.discard)
+    return ScenePendingVideoStatus(job_id=job.id)
+
+
+# 走っている見守り役（ガベージコレクションで消えないように持っておく）。
+_scene_video_tasks: set[asyncio.Task[None]] = set()
+
+
+async def _run_scene_pending_videos(
+    job_id: str, shot_ids: list[str], *, poll_seconds: float = 1.0
+) -> None:
+    total = len(shot_ids)
+    shots = ShotRepository(database)
+    try:
+        jobs.transition(
+            job_id,
+            JobTransition(state="preparing", progress=0.0, message="カットを順に作ります"),
+        )
+        jobs.transition(
+            job_id,
+            JobTransition(
+                state="running",
+                progress=0.0,
+                message="カットを順に作ります",
+                result={"done": 0, "total": total},
+            ),
+        )
+        for index, shot_id in enumerate(shot_ids):
+            if jobs.is_cancelled(job_id):
+                return
+            try:
+                shot = shots.get(shot_id)
+            except ShotNotFoundError:
+                # 途中で消されたカットは飛ばす。
+                continue
+            if shot.has_video:
+                continue
+            label = f"カット #{shot.ordinal}（{index + 1}/{total}）"
+            reason = _scene_video_block_reason(shot)
+            if reason:
+                _fail_job(job_id, f"{label}を作れませんでした: {reason}", "SCENE_VIDEO_BLOCKED")
+                return
+            try:
+                started = await _start_shot_video(
+                    shot_id, ShotGenerateRequest(engine=shot.engine)
+                )
+            except HTTPException as error:
+                _fail_job(
+                    job_id, f"{label}を作れませんでした: {error.detail}", "SCENE_VIDEO_BLOCKED"
+                )
+                return
+            child_id = started.job_id
+            while True:
+                await asyncio.sleep(poll_seconds)
+                if jobs.is_cancelled(job_id):
+                    # 見守り役を止めたら、いま作っているカットも止める。
+                    # 終わっていれば止めるものは無い（409 が返るだけ）。
+                    with contextlib.suppress(HTTPException):
+                        await cancel_job(child_id)
+                    return
+                child = jobs.get(child_id)
+                jobs.transition(
+                    job_id,
+                    JobTransition(
+                        state="running",
+                        progress=min(0.99, (index + child.progress) / total),
+                        message=f"{label}: {child.message or '順番待ちです'}",
+                        result={"done": index, "total": total, "shot_id": shot_id},
+                    ),
+                )
+                if child.state == "completed":
+                    break
+                if child.state in ("failed", "cancelled", "interrupted"):
+                    detail = child.message or "生成に失敗しました"
+                    _fail_job(job_id, f"{label}を作れませんでした: {detail}", "SCENE_VIDEO_FAILED")
+                    return
+        jobs.transition(
+            job_id,
+            JobTransition(
+                state="completed",
+                message=f"{total}件のカットを作りました",
+                result={"done": total, "total": total},
+            ),
+        )
+    except InvalidTransitionError:
+        # 中止などで、すでに終わった状態になっている。
+        return
+    except Exception as error:  # noqa: BLE001 - 見守り役が落ちても、ジョブは終わらせる
+        _fail_job(job_id, f"カットを順に作れませんでした: {error}", "SCENE_VIDEO_FAILED")
+
 
 # --- ビート（カット内の時間区間） ---
 
@@ -4862,16 +5043,24 @@ def get_project_export(project_id: str) -> ProjectExportStatus:
         ProjectRepository(database).get(project_id)
     except ProjectNotFoundError as error:
         raise HTTPException(status_code=404, detail="作品が見つかりません") from error
-    cut_fps = cut_frame_rates(list_project_shot_videos(database, project_id), find_ffmpeg())
+    videos = list_project_shot_videos(database, project_id)
+    cut_fps = cut_frame_rates(videos, find_ffmpeg())
+    missing = list_missing_shots(database, project_id)
     exported = project_export_path(settings.data_dir, project_id)
     if not exported.is_file():
-        return ProjectExportStatus(cut_fps=cut_fps)
+        return ProjectExportStatus(cut_fps=cut_fps, missing_shots=missing)
     stat = exported.stat()
+    # 書き出したあとに書き換わったカット動画があれば、書き出した動画は古い。
+    outdated = any(
+        video.is_file() and video.stat().st_mtime > stat.st_mtime for video in videos
+    )
     return ProjectExportStatus(
         exists=True,
         created_at=datetime.fromtimestamp(stat.st_mtime, tz=UTC),
         size_bytes=stat.st_size,
         cut_fps=cut_fps,
+        missing_shots=missing,
+        outdated=outdated,
     )
 
 

@@ -38,6 +38,12 @@ class CompositionMethod(StrEnum):
 SceneTransition = Literal["none", "fade"]
 # シーンごとの指定。project=作品の設定に従う。
 SceneTransitionChoice = Literal["project", "none", "fade"]
+# 動画生成エンジン。Wan 2.2 は無音のwebp、MiniMax H3 は音声付きmp4を出す。
+VideoEngine = Literal["wan22", "minimax_h3"]
+# カットの作り方の上書き。空なら作品の作り方に従う。
+ShotVideoEngine = Literal["", "wan22", "minimax_h3"]
+# カットの長さ（秒）の範囲。
+SHOT_DURATION_SECONDS_MAX = 30.0
 # 暗くなるまで・明るくなるまでの、それぞれの秒数。
 SCENE_TRANSITION_SECONDS_MIN = 0.1
 SCENE_TRANSITION_SECONDS_MAX = 5.0
@@ -48,6 +54,10 @@ class ProjectCreate(BaseModel):
     description: str = Field(default="", max_length=2000)
     # 作品全体の画風。人物候補・参照画像の生成で共有リポジトリが読む。
     illustration_style: str = Field(default="", max_length=2000)
+    # カットの動画の作り方。カットは指定が無ければこれに従う。
+    video_engine: VideoEngine = "wan22"
+    # 新しく追加するカットの長さ（秒）。
+    shot_duration_seconds: float = Field(default=5.0, gt=0, le=SHOT_DURATION_SECONDS_MAX)
 
 
 class ProjectUpdate(BaseModel):
@@ -59,6 +69,10 @@ class ProjectUpdate(BaseModel):
         default=None, ge=SCENE_TRANSITION_SECONDS_MIN, le=SCENE_TRANSITION_SECONDS_MAX
     )
     scene_transition_edges: bool | None = None
+    video_engine: VideoEngine | None = None
+    shot_duration_seconds: float | None = Field(
+        default=None, gt=0, le=SHOT_DURATION_SECONDS_MAX
+    )
 
 
 class ProjectRead(BaseModel):
@@ -71,6 +85,9 @@ class ProjectRead(BaseModel):
     scene_transition_seconds: float = 0.5
     # 動画の始まりと終わりも暗転にするか。
     scene_transition_edges: bool = False
+    # カットの動画の作り方と、新しいカットの長さ（秒）。
+    video_engine: VideoEngine = "wan22"
+    shot_duration_seconds: float = 5.0
     created_at: datetime
     updated_at: datetime
 
@@ -536,7 +553,8 @@ class ShotCreate(BaseModel):
     timeline_mode: TimelineMode = "single"
     # 利用者の覚え書き。生成には渡さない。
     note: str = Field(default="", max_length=2000)
-    duration_seconds: float = Field(default=5.0, gt=0, le=30)
+    # 未指定なら作品の「新しいカットの長さ」を使う。
+    duration_seconds: float | None = Field(default=None, gt=0, le=SHOT_DURATION_SECONDS_MAX)
 
 
 class ShotUpdate(BaseModel):
@@ -550,7 +568,9 @@ class ShotUpdate(BaseModel):
     land_on_next_scene: bool | None = None
     timeline_mode: TimelineMode | None = None
     note: str | None = Field(default=None, max_length=2000)
-    duration_seconds: float | None = Field(default=None, gt=0, le=30)
+    duration_seconds: float | None = Field(default=None, gt=0, le=SHOT_DURATION_SECONDS_MAX)
+    # このカットだけ作り方を変える。空にすると作品の作り方に戻る。
+    video_engine: ShotVideoEngine | None = None
 
 
 class ShotBeatCreate(BaseModel):
@@ -607,6 +627,10 @@ class ShotRead(BaseModel):
     has_custom_end_frame: bool = False
     # 次のシーンの静止画を着地の絵にする指定。
     land_on_next_scene: bool = False
+    # このカットだけ変えた作り方。空なら作品の作り方に従う。
+    video_engine: ShotVideoEngine = ""
+    # このカットを実際に作る作り方（カットの指定、無ければ作品の作り方）。
+    engine: VideoEngine = "wan22"
     # このカットがシーンの最後か（次のシーンの静止画へ着地できるのは最後のカットだけ）。
     is_last_in_scene: bool = True
     # 着地の絵が実際にどこから来るか。着地を固定できるのは MiniMax H3 だけ。
@@ -654,8 +678,6 @@ DEFAULT_H3_VIDEO_VAE = "minimax_h3_video_vae_int8_convrot.safetensors"
 DEFAULT_H3_AUDIO_VAE = "minimax_h3_audio_vae_fp32.safetensors"
 DEFAULT_H3_TURBO_LORA = "minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors"
 
-# 動画生成エンジン。Wan 2.2 は無音のwebp、MiniMax H3 は音声付きmp4を出す。
-VideoEngine = Literal["wan22", "minimax_h3"]
 
 # エンジンごとの既定（解像度・フレーム数・fps）。未指定の項目はここから埋める。
 _ENGINE_DEFAULTS: dict[str, dict[str, float | int]] = {
@@ -748,6 +770,12 @@ class ShotGenerateRequest(BaseModel):
             if self.width * self.height > 768 * 1344:
                 raise ValueError("MiniMax H3 の画面は 768x1344 相当までです")
         return self
+
+
+class ScenePendingVideoStatus(BaseModel):
+    """シーンの未生成カットを順に作る処理のうち、動いているもの（無ければ None）。"""
+
+    job_id: str | None = None
 
 
 class ShotGenerateResult(BaseModel):
@@ -1023,6 +1051,15 @@ class SaveAsResult(BaseModel):
     size_bytes: int
 
 
+class MissingShot(BaseModel):
+    """動画の無いカット。どのシーンの何番目かを画面で示す。"""
+
+    still_image_id: str
+    still_image_ordinal: int
+    still_image_name: str
+    shot_ordinal: int
+
+
 class ProjectExportStatus(BaseModel):
     """この作品の、書き出し済みファイルの有無。
 
@@ -1036,6 +1073,10 @@ class ProjectExportStatus(BaseModel):
     # いまのカット動画のfps（重複なし・小さい順）。「カットに合わせる」の値として画面に出す。
     # 作り方を混ぜると複数になる。読めなければ空。
     cut_fps: list[float] = Field(default_factory=list)
+    # 動画の無いカット（書き出しでは飛ばす）。物語順。
+    missing_shots: list[MissingShot] = Field(default_factory=list)
+    # 書き出したあとに作り直したカットがあるか（書き出し直さないと反映されない）。
+    outdated: bool = False
 
 
 class ExportResult(BaseModel):

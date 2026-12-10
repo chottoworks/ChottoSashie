@@ -17,7 +17,7 @@ from .translation import TRANSLATION_TABLE_DDL
 
 # DBの形の版。下の SCHEMA は常に最新の形を書き、新しく作るDBはこの版から始まる。
 # 形を変えるときは版を1つ上げ、前の版のDBを追いつかせる手順を `_MIGRATIONS` に足す。
-SCHEMA_VERSION = 8
+SCHEMA_VERSION = 9
 
 SCHEMA = f"""
 CREATE TABLE IF NOT EXISTS schema_meta (
@@ -42,6 +42,12 @@ CREATE TABLE IF NOT EXISTS projects (
     scene_transition_seconds REAL NOT NULL DEFAULT 0.5,
     -- 動画の始まりと終わりも暗転にするか（始まりは黒から明るく、終わりは黒へ）。
     scene_transition_edges INTEGER NOT NULL DEFAULT 0,
+    -- カットの動画の作り方（wan22 / minimax_h3）。カットは指定が無ければこれに従う。
+    -- 1つの作品の中で作り方を変えることはまれなので、作品に持たせる。
+    video_engine TEXT NOT NULL DEFAULT 'wan22'
+        CHECK (video_engine IN ('wan22', 'minimax_h3')),
+    -- 新しく追加するカットの長さ（秒）。
+    shot_duration_seconds REAL NOT NULL DEFAULT 5.0 CHECK (shot_duration_seconds > 0),
     created_at TEXT NOT NULL,
     updated_at TEXT NOT NULL
 );
@@ -209,6 +215,9 @@ CREATE TABLE IF NOT EXISTS shots (
     -- 終端の絵を、次のシーン（並びが次の静止画）の静止画にするか。絵は写さず、生成のときに
     -- その静止画を参照する。シーンの最後のカットだけが使え、構図を変えた終端の絵とは併用しない。
     land_on_next_scene INTEGER NOT NULL DEFAULT 0,
+    -- このカットだけ作り方を変えるとき（wan22 / minimax_h3）。空なら作品の作り方に従う。
+    video_engine TEXT NOT NULL DEFAULT ''
+        CHECK (video_engine IN ('', 'wan22', 'minimax_h3')),
     -- ビートの実現方法。single=1回で生成 / split=ビートごとに区間を生成して繋ぐ。
     timeline_mode TEXT NOT NULL DEFAULT 'single',
     -- 用意できた「生成に使う文」（区間ごとの配列をJSONで持つ）。動画生成はこれを送る。
@@ -400,6 +409,51 @@ def _add_land_on_next_scene(connection: sqlite3.Connection) -> None:
     )
 
 
+def _add_checked_column(connection: sqlite3.Connection, table: str, definition: str) -> None:
+    """CHECK 付きの列を足す。先に今ある行をすべて書き直してから ALTER する。
+
+    CHECK 付きの列を足すと、SQLite は表全体を quick_check で確かめる。3.46 より前の
+    SQLite（Windows の Python 3.11 に付くものなど）では、後から ALTER で足した REAL 列
+    （既定値あり）を、その列が書かれる前からある行で「NULL」と誤って数え、
+    「NOT NULL constraint failed」で止まる。行を書き直すと既定値が実際に書き込まれ、
+    誤りが出なくなる。中身は変わらない。
+    """
+    columns = connection.execute(f"PRAGMA table_info({table})").fetchall()
+    column = next(row["name"] for row in columns if not row["pk"])
+    connection.execute(f"UPDATE {table} SET {column} = {column}")
+    connection.execute(f"ALTER TABLE {table} ADD COLUMN {definition}")
+
+
+def _add_video_engine_settings(connection: sqlite3.Connection) -> None:
+    """作品に動画の作り方と新しいカットの長さを、カットに作り方の上書きを足す。
+
+    前の版では作り方をこの端末の設定として覚えていたので、今ある作品はその値から始める
+    （作り直さない限り、見た目も作られる動画も変わらない）。カットは作品に従う。
+    """
+    row = connection.execute(
+        "SELECT value FROM preferences WHERE key = 'video_engine'"
+    ).fetchone()
+    engine = row["value"] if row and row["value"] in ("wan22", "minimax_h3") else "wan22"
+    _add_checked_column(
+        connection,
+        "projects",
+        "video_engine TEXT NOT NULL DEFAULT 'wan22' "
+        "CHECK (video_engine IN ('wan22', 'minimax_h3'))",
+    )
+    _add_checked_column(
+        connection,
+        "projects",
+        "shot_duration_seconds REAL NOT NULL DEFAULT 5.0 CHECK (shot_duration_seconds > 0)",
+    )
+    connection.execute("UPDATE projects SET video_engine = ?", (engine,))
+    _add_checked_column(
+        connection,
+        "shots",
+        "video_engine TEXT NOT NULL DEFAULT '' "
+        "CHECK (video_engine IN ('', 'wan22', 'minimax_h3'))",
+    )
+
+
 # 版ごとの移行手順。キーの版へ上げるために、1つ前の版のDBへ行う変更。
 _MIGRATIONS: dict[int, Callable[[sqlite3.Connection], None]] = {
     2: _add_portrait_crop,
@@ -409,6 +463,7 @@ _MIGRATIONS: dict[int, Callable[[sqlite3.Connection], None]] = {
     6: _add_composition_prompts,
     7: _add_scene_transitions,
     8: _add_land_on_next_scene,
+    9: _add_video_engine_settings,
 }
 
 

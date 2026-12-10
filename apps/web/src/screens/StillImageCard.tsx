@@ -583,6 +583,7 @@ export function StillImageCard({
   characters,
   backgrounds,
   onChanged,
+  onDuplicated,
   onEnlarge,
   onComposeProgress,
   maxCharacters,
@@ -593,6 +594,8 @@ export function StillImageCard({
   characters: api.Character[];
   backgrounds: api.Asset[];
   onChanged: () => Promise<void>;
+  /** 複製を作ったとき。一覧を読み直して、複製した方を開く。 */
+  onDuplicated: (stillImageId: string) => Promise<void>;
   /** 出来上がった静止画を拡大する。一覧の側で開き、前後の静止画へ送れるようにする。 */
   onEnlarge: () => void;
   /** 合成の進み具合（合成していないときは null）。閉じている間も一覧の行に出すために知らせる。 */
@@ -794,9 +797,29 @@ export function StillImageCard({
   const sourceLightbox = useLightbox();
 
   // 名前と状態は一覧の行に出ているので、ここには操作だけを置く。
+  const [duplicating, setDuplicating] = useState(false);
   return (
     <div>
       <div className="vs-still-body-actions">
+        {/* 同じ場所・同じ顔ぶれで表情や立ち位置だけ違う1枚を、選び直さずに作れるようにする。 */}
+        <button
+          className="vs-btn ghost"
+          disabled={duplicating}
+          onClick={() => void (async () => {
+            setDuplicating(true);
+            setError(null);
+            try {
+              const created = await api.duplicateStillImage(stillImage.id);
+              await onDuplicated(created.id);
+            } catch (e) {
+              setError(e instanceof Error ? e.message : String(e));
+            } finally {
+              setDuplicating(false);
+            }
+          })()}
+        >
+          {duplicating ? "複製しています..." : "複製"}
+        </button>
         <button
           className="vs-btn danger"
           onClick={() => void deletion.ask(async () => {
