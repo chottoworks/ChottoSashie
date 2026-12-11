@@ -415,12 +415,12 @@ export const SCENE_TRANSITION_LABELS: Record<api.SceneTransition, string> = {
 };
 
 /** 切り替えの効果を短く言う（「作品の設定に従う」の選択肢と、シーンの行に出す）。 */
-function describeTransition(kind: api.SceneTransition, seconds: number): string {
+export function describeTransition(kind: api.SceneTransition, seconds: number): string {
   return kind === "fade" ? `暗転 ${seconds}秒` : "そのままつなぐ";
 }
 
 /** シーンが前のシーンから実際にどう切り替わるか（「作品の設定に従う」を解いたもの）。 */
-function effectiveSceneTransition(
+export function effectiveSceneTransition(
   stillImage: StillImage,
   project: Project,
 ): { kind: api.SceneTransition; seconds: number } {

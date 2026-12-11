@@ -9,6 +9,8 @@ import { useMissingModelNote, useRememberedSetting } from "./preferences";
 import { AssetsTab } from "./screens/AssetsTab";
 import { CharactersTab } from "./screens/CharactersTab";
 import { ExportTab } from "./screens/ExportTab";
+import { FlowTab } from "./screens/FlowTab";
+import { rememberOpenFoldItem } from "./fold";
 import { ScenesTab } from "./screens/ScenesTab";
 import { SetupPanel } from "./screens/SetupPanel";
 import { StillImagesTab } from "./screens/StillImagesTab";
@@ -16,7 +18,7 @@ import { StillImagesTab } from "./screens/StillImagesTab";
 // 最後に開いていた作品。次に起動したときも同じ作品から続けられるようにする。
 const LAST_PROJECT_KEY = "chotto-sashie.last-project";
 
-type Tab = "project" | "materials" | "stillImages" | "scenes" | "export";
+type Tab = "project" | "materials" | "stillImages" | "scenes" | "flow" | "export";
 
 // 作業の並び。サイドバーのメニューと本文はこの一覧を共有する。
 const WORK_SECTIONS: { key: Tab; label: string; videoOnly?: boolean }[] = [
@@ -28,6 +30,8 @@ const WORK_SECTIONS: { key: Tab; label: string; videoOnly?: boolean }[] = [
   { key: "stillImages", label: "静止画" },
   // ここから先は動画を作る作品だけで使う。
   { key: "scenes", label: "シーン・カット", videoOnly: true },
+  // 1シーンずつ作る画面では作品全体が見えないので、静止画とカットを1本の線で並べて見渡す。
+  { key: "flow", label: "全体の流れ", videoOnly: true },
   { key: "export", label: "書き出し", videoOnly: true },
 ];
 
@@ -109,9 +113,12 @@ function ProjectWorkspace({
   project,
   tab,
   onProjectChanged,
+  onNavigate,
 }: {
   project: Project;
   tab: Tab;
+  /** 別の作業の画面へ移る（全体の流れから、押したシーンを開くとき）。 */
+  onNavigate: (tab: Tab) => void;
   /** 作業の画面で作品の設定を変えたとき。 */
   onProjectChanged: (updated: Project) => void;
 }) {
@@ -122,6 +129,16 @@ function ProjectWorkspace({
       <MaterialsWorkspace projectId={project.id} hidden={tab !== "materials"} />
       {tab === "stillImages" && <StillImagesTab projectId={project.id} projectName={project.name} />}
       {tab === "scenes" && <ScenesTab project={project} />}
+      {tab === "flow" && (
+        <FlowTab
+          project={project}
+          onOpenScene={(stillImageId) => {
+            // 「シーン・カット」は開いていたシーンを覚えている。そこへ書いてから移ると、そのシーンが開く。
+            rememberOpenFoldItem("scene", project.id, stillImageId);
+            onNavigate("scenes");
+          }}
+        />
+      )}
       {tab === "export" && <ExportTab project={project} onProjectChanged={onProjectChanged} />}
     </div>
   );
@@ -561,6 +578,7 @@ export function App() {
               project={selected}
               tab={tab}
               onProjectChanged={applyProjectChange}
+              onNavigate={setTab}
             />
           ) : (
             tab !== "project" && (
