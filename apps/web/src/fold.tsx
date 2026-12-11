@@ -8,6 +8,16 @@ export interface FoldFilter<T> {
   matches: (item: T) => boolean;
 }
 
+/** 一覧で開いていた1件を覚える場所。 */
+function openItemStorageKey(name: string, projectId: string): string {
+  return `chotto-sashie.open-${name}.${projectId}`;
+}
+
+/** 次にその一覧を出したとき、この1件を開いた状態で始める（別の画面から1件を指して移るとき）。 */
+export function rememberOpenFoldItem(name: string, projectId: string, id: string): void {
+  window.localStorage.setItem(openItemStorageKey(name, projectId), id);
+}
+
 /**
  * 1行に1件並べ、開いた1件だけ中身を広げる一覧の状態。
  *
@@ -31,7 +41,7 @@ export function useFoldList<T extends { id: string }>({
   loaded: boolean;
   filters: FoldFilter<T>[];
 }) {
-  const storageKey = `chotto-sashie.open-${name}.${projectId}`;
+  const storageKey = openItemStorageKey(name, projectId);
   const [openId, setOpenId] = useState<string | null>(() => window.localStorage.getItem(storageKey));
   const [mountedIds, setMountedIds] = useState<Set<string>>(() => new Set(openId ? [openId] : []));
   // 開いたあとに画面を送る先。always でなければ、行が画面の上へ外れたときだけ送る。
